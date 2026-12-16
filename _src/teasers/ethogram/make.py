@@ -1,0 +1,138 @@
+"""Ethogram teaser: behavior tree that keeps branches balanced | real-world zero-shot deployment.
+
+usage: python3 make.py <dir with C0*.MP4> <dataset_overview strip png> <fonts dir> <out dir>
+"""
+import os, subprocess, sys
+from PIL import Image
+
+SRC, STRIP, FONTS, OUT = sys.argv[1:5]
+HERE = os.path.dirname(os.path.abspath(__file__))
+CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+L = 10.0
+W, H = 1120, 700
+os.makedirs(OUT, exist_ok=True)
+
+# name: (file, start, end, crop x,y,w,h in source pixels, label)
+CLIPS = {
+    'cantray':  ('C0190', 52.0, 73.0, (330, 40, 780, 1040), 'Can into the green tray'),
+    'canblue':  ('C0202', 4.8, 25.0, (330, 110, 720, 970), 'Can onto the blue tray'),
+    'bottle':   ('C0207', 15.0, 23.5, (470, 50, 700, 940), 'Pull out the bottle'),
+    'knife':    ('C0206', 108.5, 131.0, (520, 70, 730, 980), 'Cut the sandwich'),
+}
+ORDER = ['cantray', 'canblue', 'bottle', 'knife']
+REPEAT = {'bottle': 2}   # short clip: play twice per loop at ~1.7x
+PRED = ['place', 'pour', 'insert', 'press', 'push', 'pull', 'cut', 'stir', 'strike', 'sweep']
+PCOL = ['#e07a72', '#e9a23b', '#9bbf3d', '#4fae6e', '#3fae9f', '#5b84d6', '#5b84d6', '#9b6fd3', '#c27bb8', '#dd6fa0']
+
+def crop_for(region, aspect):
+    x, y, w, h = region
+    if w / h > aspect: cw, ch = h * aspect, h
+    else: cw, ch = w, w / aspect
+    return [int(round(v)) // 2 * 2 for v in (cw, ch, x + (w - cw) / 2, y + (h - ch) / 2)]
+
+def tile_video(name, w, h):
+    f, s, e, region, _ = CLIPS[name]
+    d, rep = e - s, REPEAT.get(name, 1)
+    cw, ch, cx, cy = crop_for(region, w / h)
+    out, one = f'{OUT}/v_{name}.mp4', f'{OUT}/v_{name}_once.mp4'
+    vf = f'crop={cw}:{ch}:{cx}:{cy},scale={w}:{h}:flags=lanczos,setpts=(PTS-STARTPTS)*{L / rep / d:.5f},fps=30'
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(s), '-t', str(d), '-i', f'{SRC}/{f}.MP4', '-vf', vf,
+                    '-t', str(L / rep), '-an', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', one], check=True)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-stream_loop', str(rep - 1), '-i', one, '-t', str(L),
+                    '-an', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', out], check=True)
+    return out
+
+def tree_video(w, h):
+    out = f'{OUT}/v_tree.mp4'
+    subprocess.run([sys.executable, '-I', os.path.join(HERE, 'tree_anim.py'), out, str(w), str(h), FONTS], check=True, stdout=subprocess.DEVNULL)
+    return out
+
+def thumbs():
+    im = Image.open(STRIP).convert('RGB')
+    pw = im.width / 10
+    for i in range(10):
+        im.crop((round(i * pw) + 3, 0, round((i + 1) * pw) - 3, im.height)).resize((300, 247), Image.Resampling.LANCZOS).save(f'{OUT}/t{i}.png')
+
+def shot(html, png, transparent):
+    path = png.replace('.png', '.html')
+    open(path, 'w').write(html)
+    args = [CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', f'--window-size={W},{H}',
+            '--virtual-time-budget=5000', f'--screenshot={png}', 'file://' + path]
+    if transparent: args.insert(4, '--default-background-color=00000000')
+    subprocess.run(args, check=True, stderr=subprocess.DEVNULL)
+
+def composite(bg, fg, tiles, vids, out):
+    cmd = ['ffmpeg', '-loglevel', 'error', '-y', '-loop', '1', '-t', str(L), '-i', bg]
+    for v in vids: cmd += ['-i', v]
+    cmd += ['-loop', '1', '-t', str(L), '-i', fg]
+    chain, last = [], '0:v'
+    for i, (x, y, w, h) in enumerate(tiles):
+        chain.append(f'[{last}][{i + 1}:v]overlay={x}:{y}:shortest=1[t{i}]'); last = f't{i}'
+    chain.append(f'[{last}][{len(vids) + 1}:v]overlay=0:0:shortest=1,format=yuv420p[o]')
+    cmd += ['-filter_complex', ';'.join(chain), '-map', '[o]', '-t', str(L), '-r', '30',
+            '-c:v', 'libx264', '-crf', '24', '-preset', 'slow', '-movflags', '+faststart', '-an', out]
+    subprocess.run(cmd, check=True)
+
+HEAD = '''<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>html,body{margin:0}body{width:1120px;height:700px;font-family:Inter,sans-serif;color:#111827;position:relative;overflow:hidden}
+.abs{position:absolute}.card{position:absolute;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(16,32,64,.10),0 1px 3px rgba(16,32,64,.06);overflow:hidden}
+.hd{height:52px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;letter-spacing:-.01em}
+.pill{position:absolute;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#111827}
+.th{position:absolute;border-radius:7px;overflow:hidden}.th img{display:block;width:100%;height:100%;object-fit:cover}
+.tl{position:absolute;font-size:11px;font-weight:800;color:#fff;padding:1px 7px;border-radius:5px}
+.box{position:absolute;border-radius:12px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+</style></head><body>'''
+
+def design():
+    lx, lw = 30, 600
+    rx, rw = 650, 440
+    tree = (lx + 14, 88, 572, 316)
+
+    # thumbnails
+    thumbs()
+    ty, tg = 432, 6
+    tw_, th_ = (572 - 4 * tg) / 5, 75
+    th_html = ''.join(f'<div class="th" style="left:{lx + 14 + (i % 5) * (tw_ + tg):.1f}px;top:{ty + (i // 5) * (th_ + tg)}px;width:{tw_:.1f}px;height:{th_}px">'
+                      f'<img src="t{i}.png" style="object-position:50% 30%"><span class="tl" style="left:4px;top:4px;background:{PCOL[i]}">{p}</span></div>'
+                      for i, p in enumerate(PRED))
+
+    # right tiles: two on top, one wide below
+    pad, gap, top = 14, 8, 30 + 52 + 22
+    tw = (rw - 2 * pad - gap) // 2 // 2 * 2
+    th = (670 - pad - top - gap) // 2 // 2 * 2
+    tiles = [(rx + pad + c * (tw + gap), top + r * (th + gap), tw, th) for r in range(2) for c in range(2)]
+
+    bg = HEAD.replace('<body>', '<body style="background:#f4f6fa">') + f'''
+<div class="card" style="left:{lx}px;top:30px;width:{lw}px;height:640px">
+  <div class="hd" style="background:#dbe8f8;color:#1e3a8a">Grow a behavior tree, balance every branch</div></div>
+<div class="abs" style="left:{lx + 14}px;top:{ty - 24}px;width:572px;display:flex;justify-content:space-between;align-items:baseline">
+  <span style="font-size:14px;font-weight:800;color:#111827">Ethogram-100K</span>
+  <span style="font-size:12px;font-weight:600;color:#6b7280">10 predicates &middot; 32,060 behavior configs &middot; 99,977 trajectories</span></div>
+{th_html}
+<div class="box" style="left:{lx + 14}px;top:600px;width:270px;height:56px;background:#e8f6ef;gap:10px">
+  <div style="font-size:26px;font-weight:800;color:#047857;line-height:1">6.1&times;</div>
+  <div style="font-size:12px;font-weight:600;color:#065f46;line-height:1.3">more behavior configs<br>than an unguided agent</div></div>
+<svg class="abs" style="left:{lx + 292}px;top:620px" width="16" height="16" viewBox="0 0 16 16"><path d="M2 8h10M8 3l5 5-5 5" fill="none" stroke="#9ca3af" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="box" style="left:{lx + 316}px;top:600px;width:270px;height:56px;background:#eef2ff;gap:10px">
+  <div style="font-size:13px;font-weight:800;color:#3730a3;line-height:1.25">Train<br>dexterous models</div>
+  <div style="display:flex;gap:8px">
+    <span style="padding:4px 12px;border-radius:999px;background:#fff;border:1.5px solid #6366f1;font-size:13px;font-weight:800;color:#3730a3">WAM</span>
+    <span style="padding:4px 12px;border-radius:999px;background:#fff;border:1.5px solid #6366f1;font-size:13px;font-weight:800;color:#3730a3">VLA</span></div></div>
+
+<div class="card" style="left:{rx}px;top:30px;width:{rw}px;height:640px">
+  <div class="hd" style="background:#eef0f4;color:#1f2937">Real world, zero-shot</div>
+  <div style="text-align:center;font-size:12.5px;font-weight:600;color:#6b7280;margin-top:3px">29-DoF arm&ndash;hand &middot; trained only on Ethogram data</div></div>
+''' + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:#111;border-radius:10px"></div>' for x, y, w, h in tiles) + '</body></html>'
+
+    fg = HEAD + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;border-radius:10px;box-shadow:0 0 0 6px #fff"></div>' for x, y, w, h in tiles) + \
+        ''.join(f'<div class="pill" style="left:{x + 8}px;top:{y + 8}px">{CLIPS[n][4]}</div>' for (x, y, w, h), n in zip(tiles, ORDER)) + f'''
+<svg class="abs" style="left:{lx + lw - 6}px;top:330px" width="30" height="40" viewBox="0 0 30 40"><path d="M8 6 L22 20 L8 34" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</body></html>'''
+    shot(bg, f'{OUT}/bg.png', False)
+    shot(fg, f'{OUT}/fg.png', True)
+    vids = [tree_video(tree[2], tree[3])] + [tile_video(n, w, h) for n, (_, _, w, h) in zip(ORDER, tiles)]
+    composite(f'{OUT}/bg.png', f'{OUT}/fg.png', [tree] + tiles, vids, f'{OUT}/teaser.mp4')
+
+design()
+print('wrote', f'{OUT}/teaser.mp4')

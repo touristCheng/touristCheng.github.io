@@ -46,6 +46,7 @@ Each `teaser.html` is laid out at 1120×700 (16:10).
 | `invar/`, `nod/` | overlays used while cutting `invar.mp4` / `nod.mp4` | |
 | `human2any/` | `human2any.mp4` | `python3 make.py <story.mp4> out` |
 | `dexscaleagent/` | `dexscaleagent.mp4` | `python3 make.py <dir with C0*.MP4> img out` (the 7 raw deployment videos, 3 GB, are not in the repo; `img/` is from `fig_overview.pdf`) |
+| `ethogram/` | `ethogram.mp4` | `python3 make.py <dir with C0190/C0202/C0206/C0207.MP4> img/overview_strip.png <dir with Inter TTFs: inter_1..4.ttf = Medium, SemiBold, Bold, ExtraBold> out`; `tree_anim.py` draws the growing tree (raw videos not in the repo; the strip is the image inside `dataset_overview.pdf`) |
 
 `human2any/make.py` cuts its tiles from the project's `story.mp4` (not in the repo, 30 MB);
 clip times and crop regions are in its `CLIPS` table. It writes into `out/`, which must sit next to `pdf/`.
