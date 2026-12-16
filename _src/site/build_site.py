@@ -1,4 +1,4 @@
-import json, os, re, sys, html
+import hashlib, json, os, re, sys, html
 
 SITE = sys.argv[1]
 D = json.load(open(sys.argv[2]))
@@ -25,7 +25,9 @@ SHORT = {
 def teaser(pid):
     for ext in ('mp4', 'svg', 'jpg'):
         if os.path.exists(f'{SITE}/assets/teasers/{pid}.{ext}'):
-            src = f'assets/teasers/{pid}.{ext}'
+            path = f'{SITE}/assets/teasers/{pid}.{ext}'
+            # content hash as a query string, so browsers drop cached copies when a teaser changes
+            src = f'assets/teasers/{pid}.{ext}?v={hashlib.sha1(open(path, "rb").read()).hexdigest()[:8]}'
             if ext == 'mp4':
                 return f'<video class="teaser" src="{src}" autoplay muted loop playsinline aria-hidden="true"></video>'
             return f'<img class="teaser" src="{src}" alt="" loading="lazy">'
