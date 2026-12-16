@@ -198,8 +198,14 @@ def design():
 <div class="img" style="left:{G[0]}px;top:{G[1]}px;width:{wG}px;height:{hG}px"><img src="layouts.png"></div>
 <div class="abs" style="left:{G[0]}px;top:{G[1] + hG + 5}px;width:{wG}px;font-size:11px;font-weight:600;color:#6b7280;line-height:1.35">same constraints, new layouts &amp; objects</div>
 {arrow(G[0] + wG + 6, G[1] + hG / 2 - 7)}
-<div class="img" style="left:{T[0]}px;top:{T[1]}px;width:{wT}px;height:{hT}px"><img src="traj.png"></div>
-<div class="abs" style="left:{T[0]}px;top:{T[1] + hT + 5}px;width:{wT}px;font-size:11px;font-weight:600;color:#6b7280">trajectories</div>
+<div class="abs" style="left:{T[0]}px;top:{T[1]}px;width:{wT}px;height:{hG}px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center">
+  <svg width="58" height="66" viewBox="0 0 58 66">
+    <g fill="#d1fae5" stroke="#047857" stroke-width="2.6">
+      <path d="M4 12v42c0 5.5 11.2 10 25 10s25-4.5 25-10V12"/>
+      <path d="M4 26c0 5.5 11.2 10 25 10s25-4.5 25-10M4 40c0 5.5 11.2 10 25 10s25-4.5 25-10" fill="none"/>
+      <ellipse cx="29" cy="12" rx="25" ry="10" fill="#a7f3d0"/></g>
+  </svg></div>
+<div class="abs" style="left:{T[0]}px;top:{T[1] + hG + 5}px;width:{wT}px;font-size:11px;font-weight:600;color:#6b7280;text-align:center">trajectory dataset</div>
 {arrow(T[0] + wT + 6, G[1] + hG / 2 - 7)}
 <div class="abs" style="left:{P[0]}px;top:{P[1]}px;width:{pw}px;height:{hG}px;background:#fff;border:2px solid {GRN};border-radius:12px;box-sizing:border-box;
      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
