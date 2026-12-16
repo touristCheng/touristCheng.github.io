@@ -19,8 +19,9 @@ CLIPS = {
     'hammer':  ('C0134', 16.3, 37.5, (320, 230, 1150, 846), 'Use the hammer'),
     'fruit':   ('C0043', 9.8, 27.5, (180, 60, 1080, 795), 'Fruit into the bowl'),
     'mustard': ('C0038', 16.8, 31.5, (150, 60, 1150, 845), 'Bottle onto the plate'),
+    'scissors':('C0243', 31.0, 55.0, (150, 150, 1010, 750), 'Place the scissors'),
 }
-ORDER = ['spray', 'pour', 'pancake', 'hammer', 'fruit', 'mustard']
+ORDER = ['spray', 'pour', 'pancake', 'hammer', 'fruit', 'scissors']
 
 def crop_for(region, aspect):
     x, y, w, h = region
@@ -214,7 +215,7 @@ def design():
 ''' + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:#111;border-radius:10px"></div>' for x, y, w, h in tiles) + '</body></html>'
 
     fg = HEAD + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;border-radius:10px;box-shadow:0 0 0 6px #fff"></div>' for x, y, w, h in tiles) + \
-        ''.join(f'<div class="pill" style="left:{x + 8}px;top:{y + 8}px">{CLIPS[n][4]}</div><div class="spd" style="left:{x + w - 44}px;top:{y + h - 26}px">{fmt_speed(speed(n))}&times;</div>'
+        ''.join(f'<div class="pill" style="left:{x + 8}px;top:{y + 8}px">{CLIPS[n][4]}</div>'
                 for (x, y, w, h), n in zip(tiles, ORDER)) + \
         kpA + kpC + alignC + badge(s1y + s1h + 4) + badge(s2y + s2h + 4) + f'''
 <svg class="abs" style="left:{lx + lw - 6}px;top:330px" width="30" height="40" viewBox="0 0 30 40"><path d="M8 6 L22 20 L8 34" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
