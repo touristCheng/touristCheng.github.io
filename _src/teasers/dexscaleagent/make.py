@@ -1,0 +1,228 @@
+"""DexScale-Agent teaser: framework (agent -> keypoint constraints -> reusable data) | real-robot deployment wall.
+
+usage: python3 make.py <dir with C0*.MP4> <img dir from fig_overview.pdf> <out dir>
+"""
+import os, subprocess, sys
+from PIL import Image
+
+SRC, IMG, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+L = 10.0                   # loop length, seconds
+W, H = 1120, 700
+os.makedirs(OUT, exist_ok=True)
+
+# name: (file, start, end, crop x,y,w,h in source pixels, label)
+CLIPS = {
+    'spray':   ('C0458', 31.5, 50.0, (560, 560, 1900, 1400), 'Spray the plant'),
+    'pour':    ('C0025', 41.0, 66.5, (240, 120, 1000, 740), 'Pour into the bowl'),
+    'pancake': ('C0234', 32.3, 68.5, (150, 60, 1480, 1000), 'Flip the pancake'),
+    'hammer':  ('C0134', 16.3, 37.5, (320, 230, 1150, 846), 'Use the hammer'),
+    'fruit':   ('C0043', 9.8, 27.5, (180, 60, 1080, 795), 'Fruit into the bowl'),
+    'mustard': ('C0038', 16.8, 31.5, (150, 60, 1150, 845), 'Bottle onto the plate'),
+}
+ORDER = ['spray', 'pour', 'pancake', 'hammer', 'fruit', 'mustard']
+
+def crop_for(region, aspect):
+    x, y, w, h = region
+    if w / h > aspect:
+        cw, ch = h * aspect, h
+    else:
+        cw, ch = w, w / aspect
+    cx, cy = x + (w - cw) / 2, y + (h - ch) / 2
+    return [int(round(v)) // 2 * 2 for v in (cw, ch, cx, cy)]
+
+def speed(name):
+    _, s, e, _, _ = CLIPS[name]
+    return (e - s) / L
+
+def fmt_speed(v):
+    v = round(v * 2) / 2
+    return f'{v:g}'
+
+def tile_video(name, w, h):
+    f, s, e, region, _ = CLIPS[name]
+    d = e - s
+    cw, ch, cx, cy = crop_for(region, w / h)
+    out = f'{OUT}/v_{name}.mp4'
+    vf = f'crop={cw}:{ch}:{cx}:{cy},scale={w}:{h}:flags=lanczos,setpts=(PTS-STARTPTS)*{L / d:.5f},fps=30'
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(s), '-t', str(d), '-i', f'{SRC}/{f}.MP4', '-vf', vf,
+                    '-t', str(L), '-an', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', out], check=True)
+    return out
+
+def shot(html, png, transparent):
+    path = png.replace('.png', '.html')
+    open(path, 'w').write(html)
+    args = [CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', f'--window-size={W},{H}',
+            '--virtual-time-budget=5000', f'--screenshot={png}', 'file://' + path]
+    if transparent:
+        args.insert(4, '--default-background-color=00000000')
+    subprocess.run(args, check=True, stderr=subprocess.DEVNULL)
+
+def composite(bg, fg, tiles, vids, out):
+    cmd = ['ffmpeg', '-loglevel', 'error', '-y', '-loop', '1', '-t', str(L), '-i', bg]
+    for v in vids: cmd += ['-i', v]
+    cmd += ['-loop', '1', '-t', str(L), '-i', fg]
+    chain, last = [], '0:v'
+    for i, (x, y, w, h) in enumerate(tiles):
+        chain.append(f'[{last}][{i + 1}:v]overlay={x}:{y}:shortest=1[t{i}]'); last = f't{i}'
+    chain.append(f'[{last}][{len(vids) + 1}:v]overlay=0:0:shortest=1,format=yuv420p[o]')
+    cmd += ['-filter_complex', ';'.join(chain), '-map', '[o]', '-t', str(L), '-r', '30',
+            '-c:v', 'libx264', '-crf', '24', '-preset', 'slow', '-movflags', '+faststart', '-an', out]
+    subprocess.run(cmd, check=True)
+
+# ---------- cropped figure images (keypoint coordinates are in the original image pixels)
+def crop_img(name, box, width, out):
+    im = Image.open(f'{IMG}/{name}.png').convert('RGB').crop(box)
+    s = width / im.width
+    im.resize((width * 2, round(im.height * s) * 2), Image.Resampling.LANCZOS).save(f'{OUT}/{out}.png')
+    return s, (width, round(im.height * s))
+
+def kp(n, x, y, c):
+    return (f'<div class="abs kp" style="left:{x - 9}px;top:{y - 9}px;background:{c}">{n}</div>')
+
+HEAD = '''<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0}body{width:1120px;height:700px;font-family:Inter,sans-serif;color:#111827;position:relative;overflow:hidden}
+.abs{position:absolute}.card{position:absolute;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(16,32,64,.10),0 1px 3px rgba(16,32,64,.06);overflow:hidden}
+.hd{height:52px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;letter-spacing:-.01em}
+.sec{position:absolute;border-radius:14px}
+.st{display:flex;align-items:baseline;justify-content:space-between;padding:9px 12px 0}
+.st b{font-size:16px;font-weight:800}.st span{font-size:12.5px;font-weight:600;color:#6b7280}
+.kp{width:18px;height:18px;border-radius:50%;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;
+    border:2px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.n{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;background:#374151;color:#fff;font-size:10px;font-weight:800}
+.code{font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.55;color:#1f2937}
+.img{position:absolute;border-radius:8px;overflow:hidden}
+.img img{display:block;width:100%;height:100%;object-fit:cover}
+.arr{position:absolute}
+.pill{position:absolute;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#111827}
+.spd{position:absolute;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(17,24,39,.78);color:#fff}
+</style></head><body>'''
+
+BLUE, PURP, GRN = '#3b82f6', '#8b5cf6', '#10b981'
+KP1, KP2, KP4 = '#3b82f6', '#ef4444', '#8b5cf6'     # nozzle, trigger, plant.aim
+
+def arrow(x, y, c='#9ca3af', w=14):
+    return f'<svg class="arr" style="left:{x}px;top:{y}px" width="{w}" height="14" viewBox="0 0 {w} 14"><path d="M1 7H{w - 5}M{w - 8} 2l5 5-5 5" fill="none" stroke="{c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+def design():
+    lx, lw = 30, 524
+    rx, rw = 572, 518
+    ix, iw = lx + 14, lw - 28
+    mx = ix + 10
+
+    # --- section 1: agent decomposes the task
+    s1y, s1h = 92, 134
+    # --- section 2: keypoints -> constraints
+    s2y, s2h = 234, 238
+    # --- section 3: reuse across layouts -> train
+    s3y, s3h = 480, 178
+
+    # images
+    sA, (wA, hA) = crop_img('im-000', (0, 120, 1204, 1100), 158, 'kp_scene')      # scene with keypoints
+    sC, (wC, hC) = crop_img('im-004', (280, 120, 1120, 1060), 136, 'kp_aim')       # solved "aim" stage
+    _, (wG, hG) = crop_img('im-006', (0, 40, 1200, 634), 206, 'layouts')           # many layouts
+    _, (wT, hT) = crop_img('im-003', (0, 60, 1120, 1100), 104, 'traj')             # ghosted motion = trajectory
+
+    ay = s2y + 40
+    A = (mx, ay)
+    kps_scene = [(1, 182, 330, KP1), (2, 196, 455, KP2), (3, 1010, 640, KP4)]
+    kpA = ''.join(kp(n, A[0] + (x - 0) * sA, A[1] + (y - 120) * sA, c) for n, x, y, c in kps_scene)
+    cx = mx + wA + 20
+    C = (mx + 472 - wC, ay)
+    n1 = (C[0] + (540 - 280) * sC, C[1] + (340 - 120) * sC)
+    n4 = (C[0] + (956 - 280) * sC, C[1] + (740 - 120) * sC)
+    kpC = kp(1, *n1, KP1) + kp(3, *n4, KP4)
+    alignC = (f'<svg class="abs" style="left:0;top:0" width="{W}" height="{H}"><defs><marker id="ah" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">'
+              f'<path d="M0 0L7 3.5 0 7z" fill="#1f2937"/></marker></defs>'
+              f'<line x1="{n1[0] + 8}" y1="{n1[1] + 8}" x2="{n4[0] - 9}" y2="{n4[1] - 9}" stroke="#1f2937" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ah)"/></svg>')
+
+    G = (mx, s3y + 40)
+    T = (mx + wG + 26, s3y + 40)
+    P = (T[0] + wT + 26, s3y + 40)
+    pw = mx + 472 - P[0]
+
+    sec = lambda y, h, bg, fg, t, sub: (f'<div class="sec" style="left:{ix}px;top:{y}px;width:{iw}px;height:{h}px;background:{bg}">'
+                                        f'<div class="st"><b style="color:{fg}">{t}</b><span>{sub}</span></div></div>')
+    badge = lambda y: (f'<div class="abs" style="left:{ix + iw / 2 - 13}px;top:{y - 13}px;width:26px;height:26px;border-radius:50%;background:#fff;'
+                       f'box-shadow:0 1px 4px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#475569">&darr;</div>')
+
+    # right card tiles: 2 x 3
+    pad, gap, top = 14, 8, 30 + 52 + 22
+    tw = (rw - 2 * pad - gap) // 2 // 2 * 2
+    th = (670 - top - pad - 2 * gap) // 3 // 2 * 2
+    tiles = [(rx + pad + (i % 2) * (tw + gap), top + (i // 2) * (th + gap), tw, th) for i in range(6)]
+
+    bg = HEAD.replace('<body>', '<body style="background:#f4f6fa">') + f'''
+<div class="card" style="left:{lx}px;top:30px;width:{lw}px;height:640px">
+  <div class="hd" style="background:#dbe8f8;color:#1e3a8a">Agent-built data engine</div></div>
+{sec(s1y, s1h, '#eaf1fd', '#1d4ed8', 'Agent decomposes the task', 'coding agent + library')}
+{sec(s2y, s2h, '#f3edfd', '#6d28d9', 'Keypoints &rarr; constraints', 'on object &amp; scene geometry')}
+{sec(s3y, s3h, '#e8f6ef', '#047857', 'Reuse across layouts &rarr; train', 'solve constraints for trajectories')}
+
+<!-- section 1 -->
+<div class="abs" style="left:{mx}px;top:{s1y + 42}px;width:140px;padding:8px 10px;box-sizing:border-box;background:#fff;border-radius:12px 12px 12px 3px;
+     font-size:13px;font-weight:700;line-height:1.35;box-shadow:0 1px 3px rgba(0,0,0,.08)">&ldquo;Spray the plant with the bottle.&rdquo;</div>
+<div class="abs" style="left:{mx}px;top:{s1y + 98}px;font-size:11px;font-weight:600;color:#6b7280">task instruction</div>
+{arrow(mx + 146, s1y + 64)}
+<div class="abs" style="left:{mx + 164}px;top:{s1y + 38}px;width:140px;height:84px;background:#fff;border:2px solid {BLUE};border-radius:12px;box-sizing:border-box;
+     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">
+  <div style="font-size:15px;font-weight:800;color:#1d4ed8">Coding agent</div>
+  <div style="display:flex;gap:3px;font-size:9.5px;font-weight:700">
+    <span style="padding:2px 5px;border-radius:5px;background:#fde7e1;color:#b45309">skills</span>
+    <span style="padding:2px 5px;border-radius:5px;background:#fef3c7;color:#a16207">experience</span>
+    <span style="padding:2px 5px;border-radius:5px;background:#ede9fe;color:#6d28d9">tools</span></div></div>
+{arrow(mx + 308, s1y + 74)}
+<div class="abs" style="left:{mx + 324}px;top:{s1y + 38}px;width:148px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+  <span class="chip" style="background:#fff"><span class="n">1</span>grasp</span><span class="chip" style="background:#fff"><span class="n">2</span>lift</span>
+  <span class="chip" style="background:#fff"><span class="n">3</span>aim</span><span class="chip" style="background:#fff"><span class="n">4</span>spray</span>
+  <span style="grid-column:1/3;font-size:11px;font-weight:600;color:#6b7280;margin-top:1px">stages of a task program</span></div>
+
+<!-- section 2 -->
+<div class="img" style="left:{A[0]}px;top:{A[1]}px;width:{wA}px;height:{hA}px"><img src="kp_scene.png"></div>
+<div class="abs" style="left:{A[0]}px;top:{A[1] + hA + 4}px;font-size:11px;font-weight:600;color:#6b7280">keypoints on geometry</div>
+{arrow(A[0] + wA + 4, A[1] + hA / 2 - 7)}
+<div class="abs code" style="left:{cx}px;top:{ay}px;width:{C[0] - cx - 20}px;height:{hA}px;background:#fff;border-radius:10px;padding:9px 10px;box-sizing:border-box">
+  <div style="color:#6b7280"><b style="color:{KP1}">&#9312;</b> bottle.nozzle<br><b style="color:{KP2}">&#9313;</b> bottle.trigger<br><b style="color:{KP4}">&#9314;</b> plant.aim</div>
+  <div style="margin-top:8px"><b style="color:#6d28d9">grasp</b> contact(<b style="color:{KP2}">&#9313;</b>)</div>
+  <div><b style="color:#6d28d9">aim</b>&nbsp;&nbsp; point(<b style="color:{KP1}">&#9312;</b>&rarr;<b style="color:{KP4}">&#9314;</b>)</div>
+  <div><b style="color:#6d28d9">spray</b> press(<b style="color:{KP2}">&#9313;</b>)</div></div>
+<div class="abs" style="left:{cx}px;top:{ay + hA + 4}px;font-size:11px;font-weight:600;color:#6b7280">constraints on keypoints</div>
+{arrow(C[0] - 17, A[1] + hA / 2 - 7)}
+<div class="img" style="left:{C[0]}px;top:{C[1]}px;width:{wC}px;height:{hC}px"><img src="kp_aim.png"></div>
+<div class="abs" style="left:{C[0]}px;top:{C[1] + hC + 4}px;font-size:11px;font-weight:600;color:#6b7280">solved: align &#9312; &rarr; &#9314;</div>
+
+<!-- section 3 -->
+<div class="img" style="left:{G[0]}px;top:{G[1]}px;width:{wG}px;height:{hG}px"><img src="layouts.png"></div>
+<div class="abs" style="left:{G[0]}px;top:{G[1] + hG + 5}px;width:{wG}px;font-size:11px;font-weight:600;color:#6b7280;line-height:1.35">same constraints, new layouts &amp; objects</div>
+{arrow(G[0] + wG + 6, G[1] + hG / 2 - 7)}
+<div class="img" style="left:{T[0]}px;top:{T[1]}px;width:{wT}px;height:{hT}px"><img src="traj.png"></div>
+<div class="abs" style="left:{T[0]}px;top:{T[1] + hT + 5}px;width:{wT}px;font-size:11px;font-weight:600;color:#6b7280">trajectories</div>
+{arrow(T[0] + wT + 6, G[1] + hG / 2 - 7)}
+<div class="abs" style="left:{P[0]}px;top:{P[1]}px;width:{pw}px;height:{hG}px;background:#fff;border:2px solid {GRN};border-radius:12px;box-sizing:border-box;
+     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
+  <div style="display:flex;gap:3px">{''.join('<span style="width:9px;height:7px;border-radius:2px;background:#1e3a8a"></span>' for _ in range(4))}</div>
+  <div style="width:{pw - 30}px;height:18px;border-radius:6px;background:#dbeafe;border:1.5px solid #3b82f6"></div>
+  <div style="display:flex;gap:3px">{''.join(f'<span style="width:9px;height:7px;border-radius:2px;background:{c}"></span>' for c in ('#cbd5e1', '#93c5fd', '#6ee7b7', '#93c5fd'))}</div>
+  <div style="font-size:12.5px;font-weight:800;color:#047857">Robot policy</div></div>
+<div class="abs" style="left:{P[0]}px;top:{P[1] + hG + 5}px;width:{pw}px;font-size:11px;font-weight:600;color:#6b7280;text-align:center">trained on the data</div>
+
+<div class="card" style="left:{rx}px;top:30px;width:{rw}px;height:640px">
+  <div class="hd" style="background:#eef0f4;color:#1f2937">Real-world deployment</div>
+  <div style="text-align:center;font-size:12.5px;font-weight:600;color:#6b7280;margin-top:3px">policies trained on agent-generated data &middot; dexterous hands</div></div>
+''' + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:#111;border-radius:10px"></div>' for x, y, w, h in tiles) + '</body></html>'
+
+    fg = HEAD + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;border-radius:10px;box-shadow:0 0 0 6px #fff"></div>' for x, y, w, h in tiles) + \
+        ''.join(f'<div class="pill" style="left:{x + 8}px;top:{y + 8}px">{CLIPS[n][4]}</div><div class="spd" style="left:{x + w - 44}px;top:{y + h - 26}px">{fmt_speed(speed(n))}&times;</div>'
+                for (x, y, w, h), n in zip(tiles, ORDER)) + \
+        kpA + kpC + alignC + badge(s1y + s1h + 4) + badge(s2y + s2h + 4) + f'''
+<svg class="abs" style="left:{lx + lw - 6}px;top:330px" width="30" height="40" viewBox="0 0 30 40"><path d="M8 6 L22 20 L8 34" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</body></html>'''
+    shot(bg, f'{OUT}/bg.png', False)
+    shot(fg, f'{OUT}/fg.png', True)
+    vids = [tile_video(n, w, h) for n, (_, _, w, h) in zip(ORDER, tiles)]
+    composite(f'{OUT}/bg.png', f'{OUT}/fg.png', tiles, vids, f'{OUT}/teaser.mp4')
+
+design()
+print('wrote', f'{OUT}/teaser.mp4')
