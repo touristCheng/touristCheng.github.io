@@ -114,9 +114,9 @@ def design():
     mx = ix + 10
 
     # --- section 1: agent decomposes the task
-    s1y, s1h = 92, 134
+    s1y, s1h = 92, 146
     # --- section 2: keypoints -> constraints
-    s2y, s2h = 234, 238
+    s2y, s2h = 246, 226
     # --- section 3: reuse across layouts -> train
     s3y, s3h = 480, 178
 
@@ -163,19 +163,20 @@ def design():
 {sec(s3y, s3h, '#e8f6ef', '#047857', 'Reuse across layouts &rarr; train', 'solve constraints for trajectories')}
 
 <!-- section 1 -->
-<div class="abs" style="left:{mx}px;top:{s1y + 42}px;width:140px;padding:8px 10px;box-sizing:border-box;background:#fff;border-radius:12px 12px 12px 3px;
+<div class="abs" style="left:{mx}px;top:{s1y + 36}px;width:140px;padding:8px 10px;box-sizing:border-box;background:#fff;border-radius:12px 12px 12px 3px;
      font-size:13px;font-weight:700;line-height:1.35;box-shadow:0 1px 3px rgba(0,0,0,.08)">&ldquo;Spray the plant with the bottle.&rdquo;</div>
-<div class="abs" style="left:{mx}px;top:{s1y + 98}px;font-size:11px;font-weight:600;color:#6b7280">task instruction</div>
-{arrow(mx + 146, s1y + 64)}
-<div class="abs" style="left:{mx + 164}px;top:{s1y + 38}px;width:140px;height:84px;background:#fff;border:2px solid {BLUE};border-radius:12px;box-sizing:border-box;
-     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">
-  <div style="font-size:15px;font-weight:800;color:#1d4ed8">Coding agent</div>
-  <div style="display:flex;gap:3px;font-size:9.5px;font-weight:700">
-    <span style="padding:2px 5px;border-radius:5px;background:#fde7e1;color:#b45309">skills</span>
-    <span style="padding:2px 5px;border-radius:5px;background:#fef3c7;color:#a16207">experience</span>
-    <span style="padding:2px 5px;border-radius:5px;background:#ede9fe;color:#6d28d9">tools</span></div></div>
-{arrow(mx + 308, s1y + 74)}
-<div class="abs" style="left:{mx + 324}px;top:{s1y + 38}px;width:148px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+<div class="abs" style="left:{mx}px;top:{s1y + 92}px;font-size:11px;font-weight:600;color:#6b7280">task instruction</div>
+{arrow(mx + 146, s1y + 54)}
+<div class="abs" style="left:{mx + 164}px;top:{s1y + 38}px;width:140px;height:46px;background:#fff;border:2px solid {BLUE};border-radius:12px;box-sizing:border-box;
+     display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#1d4ed8">Coding agent</div>
+<svg class="abs" style="left:{mx + 227}px;top:{s1y + 85}px" width="14" height="14" viewBox="0 0 14 14"><path d="M7 13V2M2 6l5-5 5 5" fill="none" stroke="#9ca3af" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="abs" style="left:{mx + 156}px;top:{s1y + 100}px;width:156px;height:26px;border:1.5px solid #0f766e;border-radius:8px;box-sizing:border-box;background:#fff;
+     display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:700">
+  <span style="padding:2px 5px;border-radius:5px;background:#fde7e1;color:#b45309">skills</span>
+  <span style="padding:2px 5px;border-radius:5px;background:#fef3c7;color:#a16207">experience</span>
+  <span style="padding:2px 5px;border-radius:5px;background:#ede9fe;color:#6d28d9">tools</span></div>
+{arrow(mx + 308, s1y + 54)}
+<div class="abs" style="left:{mx + 324}px;top:{s1y + 34}px;width:148px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
   <span class="chip" style="background:#fff"><span class="n">1</span>grasp</span><span class="chip" style="background:#fff"><span class="n">2</span>lift</span>
   <span class="chip" style="background:#fff"><span class="n">3</span>aim</span><span class="chip" style="background:#fff"><span class="n">4</span>spray</span>
   <span style="grid-column:1/3;font-size:11px;font-weight:600;color:#6b7280;margin-top:1px">stages of a task program</span></div>
