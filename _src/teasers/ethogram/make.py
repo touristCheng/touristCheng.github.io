@@ -15,7 +15,7 @@ os.makedirs(OUT, exist_ok=True)
 # name: (file, start, end, crop x,y,w,h in source pixels, label)
 CLIPS = {
     'cantray':  ('C0190', 52.0, 73.0, (330, 40, 780, 1040), 'Can into the green tray'),
-    'canblue':  ('C0202', 4.8, 25.0, (330, 110, 720, 970), 'Can onto the blue tray'),
+    'canblue':  ('C0202', 4.8, 25.0, (450, 110, 720, 970), 'Can onto the blue tray'),
     'bottle':   ('C0207', 15.0, 23.5, (470, 50, 700, 940), 'Pull out the bottle'),
     'knife':    ('C0206', 108.5, 131.0, (520, 70, 730, 980), 'Cut the sandwich'),
 }
