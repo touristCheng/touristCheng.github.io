@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuo Cheng</title>
+<meta name="description" content="Shuo Cheng — Ph.D. student at Georgia Tech working on robot learning, robot data engines, and sim-to-real transfer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <nav class="wrap nav" aria-label="Sections">
+    <a class="brand" href="#about">Shuo Cheng</a>
+    <div class="nav-links">
+      <a href="#research">Research</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#service">Service</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+<section id="about" class="hero">
+  <img class="photo" src="assets/img/photo.jpg" alt="Portrait of Shuo Cheng">
+  <div>
+    <h1>Shuo Cheng</h1>
+    <p class="subtitle">Ph.D. Student in Computer Science, Georgia Tech</p>
+    <p class="callout"><b>I am on the job market.</b> Feel free to <a href="mailto:shuocheng@gatech.edu">reach out</a>!</p>
+    <div class="socials"><a class="social" href="mailto:shuocheng@gatech.edu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg><span>Email</span></a><a class="social" href="https://scholar.google.com/citations?user=5CL_0qMAAAAJ"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5 12 4l10 5.5-10 5.5z"/><path d="M6 11.7V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.3"/></svg><span>Google Scholar</span></a><a class="social" href="https://github.com/touristCheng"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>GitHub</span></a><a class="social" href="https://x.com/ShuoCheng94"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg><span>X / Twitter</span></a><a class="social" href="assets/cv.pdf"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span>CV</span></a></div>
+  </div>
+</section>
+
+<section class="bio">
+  <p>I am a fifth-year Ph.D. student at <a href="https://www.gatech.edu/">Georgia Tech</a>, advised by Prof. <a href="https://faculty.cc.gatech.edu/~danfei/">Danfei Xu</a>. My research is in robot learning: I build <b>data engines for robot foundation models</b> that generate and curate training data from simulation, human videos, and world models, and I study <b>structured representations</b> that let robots compose skills for long-horizon tasks.</p>
+  <p>Previously, I interned at Amazon FAR and NVIDIA SRL, and worked as a computer vision engineer at ByteDance. Before Georgia Tech, I was fortunate to work with Prof. Hao Su, Prof. Ravi Ramamoorthi, Prof. Lin Shao, and Prof. Bingbing Ni.</p>
+  <ul class="tags" aria-label="Research keywords"><li>Robot Learning</li><li>Robot Data Engines</li><li>Sim-to-Real</li><li>Learning from Human Videos</li><li>Task &amp; Motion Planning</li></ul>
+</section>
+
+<section id="research">
+  <h2>Research</h2>
+<div class="topic">
+  <div class="topic-head"><h3>Data Engines and Curation Methods for Robot Foundation Models</h3></div>
+  <p>Scalable robot data generation and curation: sim-and-real co-training <a class="chip" href="#pub-ot-sim2real">Sim-Real Co-Training</a>, converting egocentric human videos into robot demonstrations <a class="chip" href="#pub-egoengine">EgoEngine</a>, generating visual observations with video world models <a class="chip" href="#pub-dreamrehearse">DreamRehearse</a>, scaling synthetic dexterous manipulation data via agentic task programming <a class="chip" href="#pub-dexscaleagent">DexScale-Agent</a> and behavioral diversity <a class="chip" href="#pub-ethogram">Ethogram</a> for foundation model fine-tuning, and randomization-invariant representations for zero-shot sim-to-real <a class="chip" href="#pub-invar">INVAR</a>.</p>
+</div>
+<div class="topic">
+  <div class="topic-head"><h3>Structural Representations for Skill Composition and Reasoning</h3></div>
+  <p>Skill representations with structural inductive biases (neuro-symbolic abstractions, object-centric descriptors, compositional priors) for efficient skill learning, planning, and reuse: neuro-symbolic RL skill learning within TAMP <a class="chip" href="#pub-league">LEAGUE</a>, LLM-guided continual skill acquisition <a class="chip" href="#pub-cont">Continual Skills</a>, one-shot skill adaptation with 3D feature fields <a class="chip" href="#pub-nod">NOD-TAMP</a>, regrasp planning <a class="chip" href="#pub-regrasp">Regrasp</a>, compositional human-to-robot transfer <a class="chip" href="#pub-human2any">Human2Any</a>, and object-centric VLA policies <a class="chip" href="#pub-lilovla">LiLo-VLA</a>.</p>
+</div>
+<div class="topic">
+  <div class="topic-head"><h3>Learning for Perception and 3D Reconstruction</h3></div>
+  <p>Efficient learning for 2D/3D perception: coarse-to-fine multi-view stereo with adaptive thin volumes <a class="chip" href="#pub-ucsnet">UCSNet</a>, and fine-grained sports video captioning with pose and motion cues <a class="chip" href="#pub-vidcap">Sports Captioning</a>.</p>
+</div>
+</section>
+
+<section id="publications">
+  <h2>Selected Publications</h2>
+  <p class="muted small">* equal contribution &nbsp;·&nbsp; † equal advising</p>
+  <ul class="pubs">
+<li class="pub" id="pub-human2any">
+  <video class="teaser" src="assets/teasers/human2any.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="pub-body">
+    <h3 class="pub-title">Human2Any: Human-to-Robot Transfer via Constraint-Aware Compositional Planning</h3>
+    <p class="authors"><b>Shuo Cheng</b>, Chuye Zhang, Alfred Cueva, Caelan Garrett*, Ajay Mandlekar*, Danfei Xu</p>
+    <div class="venue"><span class="venue-main">CoRL 2026</span></div><div class="venue venue-sub">RSS 2026, Workshop on Robust Execution of Long-Horizon Whole-Body Control Tasks <span class="award">Oral presentation</span></div>
+    <div class="links"><a class="btn" href="https://arxiv.org/abs/2606.28813">PDF</a><a class="btn" href="https://human2any.github.io/">Project</a></div>
+  </div>
+</li>
+<li class="pub" id="pub-egoengine">
+  <img class="teaser" src="assets/teasers/egoengine.jpg" alt="" loading="lazy">
+  <div class="pub-body">
+    <h3 class="pub-title">EgoEngine: From Egocentric Human Videos to High-Fidelity Dexterous Robot Demonstrations</h3>
+    <p class="authors">Yangcen Liu, <b>Shuo Cheng</b>, Xinchen Yin, Woo Chul Shin, Alfred Cueva, Yiran Yang, Zhenyang Chen, Chuye Zhang, Danfei Xu</p>
+    <div class="venue"><span class="venue-main">CoRL 2026</span></div><div class="venue venue-sub">RSS 2026, Workshop on Dexterous Manipulation: Scalable Learning for Human-Level Skills <span class="award">Oral presentation</span></div><div class="venue venue-sub">CoRL 2026, Workshop on Bimanual Dexterous Tool Use <span class="award">Oral presentation</span></div>
+    <div class="links"><a class="btn" href="https://egoengine.github.io/">Project</a></div>
+  </div>
+</li>
+<li class="pub" id="pub-league">
+  <img class="teaser" src="assets/teasers/league.jpg" alt="" loading="lazy">
+  <div class="pub-body">
+    <h3 class="pub-title">LEAGUE: Guided Skill Learning and Abstraction for Long-Horizon Manipulation</h3>
+    <p class="authors"><b>Shuo Cheng</b>, Danfei Xu</p>
+    <div class="venue"><span class="venue-main">RA-L 2023</span> <span class="award">Best Paper Honorable Mention</span> <span class="award-note">1 of 5 over 1200+ accepted papers</span></div><div class="venue venue-sub">CoRL 2022, Workshop on Learning, Perception, and Abstraction for Long-Horizon Planning <span class="award">Best Paper Finalist</span></div>
+    <div class="links"><a class="btn" href="https://arxiv.org/pdf/2210.12631.pdf">PDF</a><a class="btn" href="https://sites.google.com/view/guidedskill">Project</a></div>
+  </div>
+</li>
+<li class="pub" id="pub-nod">
+  <video class="teaser" src="assets/teasers/nod.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="pub-body">
+    <h3 class="pub-title">NOD-TAMP: Multi-Step Manipulation Planning with Neural Object Descriptors</h3>
+    <p class="authors"><b>Shuo Cheng</b>, Caelan Garrett*, Ajay Mandlekar*, Danfei Xu</p>
+    <div class="venue"><span class="venue-main">CoRL 2024</span></div><div class="venue venue-sub">CoRL 2023, Workshop on Learning Effective Abstractions for Planning <span class="award">Oral presentation</span></div>
+    <div class="links"><a class="btn" href="https://arxiv.org/pdf/2311.01530.pdf">PDF</a><a class="btn" href="https://sites.google.com/view/nod-tamp/">Project</a></div>
+  </div>
+</li>
+<li class="pub" id="pub-ot-sim2real">
+  <img class="teaser" src="assets/teasers/ot-sim2real.jpg" alt="" loading="lazy">
+  <div class="pub-body">
+    <h3 class="pub-title">Generalizable Domain Adaptation for Sim-and-Real Policy Co-Training</h3>
+    <p class="authors"><b>Shuo Cheng</b>*, Liqian Ma*, Zhenyang Chen, Ajay Mandlekar†, Caelan Garrett†, Danfei Xu</p>
+    <div class="venue"><span class="venue-main">NeurIPS 2025</span></div>
+    <div class="links"><a class="btn" href="https://neurips.cc/virtual/2025/poster/115477">PDF</a><a class="btn" href="https://ot-sim2real.github.io/">Project</a></div>
+  </div>
+</li>
+<li class="pub" id="pub-cont">
+  <img class="teaser" src="assets/teasers/cont.jpg" alt="" loading="lazy">
+  <div class="pub-body">
+    <h3 class="pub-title">Continual Robot Learning via Language-Guided Skill Acquisition</h3>
+    <p class="authors"><b>Shuo Cheng</b>*, Zhaoyi Li*, Kelin Yu*, Danfei Xu</p>
+    <div class="venue"><span class="venue-main">TMLR 2026</span> <span class="award">J2C Certification</span> <span class="award-note">top 10% accepted papers, present at NeurIPS 2026</span></div>
+    <div class="links"><a class="btn" href="https://openreview.net/pdf?id=xXo4JL8FvV">PDF</a></div>
+  </div>
+</li>
+<li class="pub" id="pub-dexscaleagent">
+  <div class="teaser teaser-ph" aria-hidden="true"><span>DexScale-Agent</span></div>
+  <div class="pub-body">
+    <h3 class="pub-title">DexScale-Agent: Structured Task Programming for Scalable Dexterous Data Generation</h3>
+    <p class="authors"><b>Shuo Cheng</b>, Yangcen Liu, Suning Huang, Sunshine Jiang, Hongyi Chen, Jitendra Malik, Danfei Xu, Lujie Yang, Haozhi Qi</p>
+    <div class="venue"><span class="venue-main status">In Submission</span></div>
+    
+  </div>
+</li>
+<li class="pub" id="pub-ethogram">
+  <div class="teaser teaser-ph" aria-hidden="true"><span>Ethogram</span></div>
+  <div class="pub-body">
+    <h3 class="pub-title">Ethogram: Behavioral Diversity as a Scaling Axis for Synthetic Dexterous Pre-Training</h3>
+    <p class="authors"><b>Shuo Cheng</b>*, Suning Huang*, Francois Robert Hogan, Danfei Xu, Mac Schwager, Jeannette Bohg, Haozhi Qi</p>
+    <div class="venue"><span class="venue-main status">In Submission</span></div>
+    
+  </div>
+</li>
+<li class="pub" id="pub-lilovla">
+  <video class="teaser" src="assets/teasers/lilovla.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="pub-body">
+    <h3 class="pub-title">LiLo-VLA: Compositional Long-Horizon Manipulation via Linked Object-Centric Policies</h3>
+    <p class="authors">Yue Yang, <b>Shuo Cheng</b>, Yu Fang, Homanga Bharadhwaj, Mingyu Ding, Gedas Bertasius, Daniel Szafir</p>
+    <div class="venue"><span class="venue-main status">In Submission</span></div><div class="venue venue-sub">IROS 2026, Workshop on Compositional and Modular Learning in the Era of Scaling in Robotics <span class="award">Best Paper Award</span></div>
+    <div class="links"><a class="btn" href="https://yy-gx.github.io/LiLo-VLA/static/pdfs/main.pdf">PDF</a><a class="btn" href="https://yy-gx.github.io/LiLo-VLA/">Project</a><a class="btn" href="https://github.com/YY-GX/LiLo-VLA">Code</a></div>
+  </div>
+</li>
+<li class="pub" id="pub-invar">
+  <video class="teaser" src="assets/teasers/invar.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="pub-body">
+    <h3 class="pub-title">INVAR: Randomization-Invariant Visual Representations for Zero-Shot Sim-to-Real</h3>
+    <p class="authors">Sunshine Jiang, <b>Shuo Cheng</b>, Francois Robert Hogan, Matthew Chang, Tingfan Wu, Jitendra Malik, Karen Liu, Nur Muhammad Mahi Shafiullah, Akash Sharma</p>
+    <div class="venue"><span class="venue-main status">In Submission</span></div>
+    <div class="links"><a class="btn" href="https://xinyunsunshine.github.io/INVAR/">Project</a></div>
+  </div>
+</li>
+<li class="pub" id="pub-dreamrehearse">
+  <video class="teaser" src="assets/teasers/dreamrehearse.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="pub-body">
+    <h3 class="pub-title">DreamRehearse: Video World Models Turn Arbitrary Sources of Action into Robot Demonstrations</h3>
+    <p class="authors">Hongyi Chen, Liquan Wang, <b>Shuo Cheng</b>, Qiyang Yan, Jeffrey Ichnowski, Zackory Erickson, Homanga Bharadhwaj, Nur Muhammad Mahi Shafiullah</p>
+    <div class="venue"><span class="venue-main status">In Submission</span></div>
+    <div class="links"><a class="btn" href="https://hychen-naza.github.io/vwm/">Project</a></div>
+  </div>
+</li>
+<li class="pub" id="pub-ucsnet">
+  <img class="teaser" src="assets/teasers/ucsnet.jpg" alt="" loading="lazy">
+  <div class="pub-body">
+    <h3 class="pub-title">Deep Stereo using Adaptive Thin Volume Representation with Uncertainty Awareness</h3>
+    <p class="authors"><b>Shuo Cheng</b>*, Zexiang Xu*, Shilin Zhu, Zhuwen Li, Li Erran Li, Ravi Ramamoorthi, Hao Su</p>
+    <div class="venue"><span class="venue-main">CVPR 2020</span> <span class="award">Oral presentation</span> <span class="award-note">top 5.7% accepted papers</span></div>
+    <div class="links"><a class="btn" href="https://openaccess.thecvf.com/content_CVPR_2020/papers/Cheng_Deep_Stereo_Using_Adaptive_Thin_Volume_Representation_With_Uncertainty_Awareness_CVPR_2020_paper.pdf">PDF</a><a class="btn" href="https://github.com/touristCheng/UCSNet">Code</a></div>
+  </div>
+</li>
+<li class="pub" id="pub-vidcap">
+  <img class="teaser" src="assets/teasers/vidcap.jpg" alt="" loading="lazy">
+  <div class="pub-body">
+    <h3 class="pub-title">Fine-grained Video Captioning for Sports Narrative</h3>
+    <p class="authors"><b>Shuo Cheng</b>*, Huanyu Yu*, Bingbing Ni*, Minsi Wang, Jian Zhang, Xiaokang Yang</p>
+    <div class="venue"><span class="venue-main">CVPR 2018</span> <span class="award">Spotlight presentation</span> <span class="award-note">top 6.7% accepted papers</span></div>
+    <div class="links"><a class="btn" href="https://openaccess.thecvf.com/content_cvpr_2018/papers/Yu_Fine-Grained_Video_Captioning_CVPR_2018_paper.pdf">PDF</a></div>
+  </div>
+</li>
+<li class="pub" id="pub-regrasp">
+  <video class="teaser" src="assets/teasers/regrasp.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="pub-body">
+    <h3 class="pub-title">Learning to Regrasp by Learning to Place</h3>
+    <p class="authors"><b>Shuo Cheng</b>, Kaichun Mo, Lin Shao</p>
+    <div class="venue"><span class="venue-main">CoRL 2021</span></div>
+    <div class="links"><a class="btn" href="https://openreview.net/forum?id=Qdb1ODTQTnL">PDF</a><a class="btn" href="https://sites.google.com/view/learning2regrasp">Project</a><a class="btn" href="https://github.com/touristCheng/Learning2Regrasp">Code</a></div>
+  </div>
+</li>
+<li class="pub" id="pub-field">
+  <img class="teaser" src="assets/teasers/field.jpg" alt="" loading="lazy">
+  <div class="pub-body">
+    <h3 class="pub-title">Neural Field Dynamics Model for Granular Object Piles Manipulation</h3>
+    <p class="authors">Shangjie Xue, <b>Shuo Cheng</b>, Pujith Kachana, Danfei Xu</p>
+    <div class="venue"><span class="venue-main">CoRL 2023</span></div><div class="venue venue-sub">ICRA 2023, Workshop on Representing and Manipulating Deformable Objects <span class="award">Best Paper Finalist</span></div>
+    <div class="links"><a class="btn" href="https://openreview.net/forum?id=K8cGp8rVLIP">PDF</a><a class="btn" href="https://sites.google.com/view/nfd-corl23/home?authuser=0">Project</a></div>
+  </div>
+</li>
+<li class="pub" id="pub-egomimic">
+  <video class="teaser" src="assets/teasers/egomimic.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="pub-body">
+    <h3 class="pub-title">EgoMimic: Scaling Imitation Learning via Egocentric Video</h3>
+    <p class="authors">Simar Kareer, Dhruv Patel*, Ryan Punamiya*, Pranay Mathur*, <b>Shuo Cheng</b>, Chen Wang, Judy Hoffman, Danfei Xu</p>
+    <div class="venue"><span class="venue-main">ICRA 2025</span></div><div class="venue venue-sub">CoRL 2024, Workshop on Learning Robot Fine and Dexterous Manipulation: Perception and Control <span class="award">Spotlight presentation</span></div>
+    <div class="links"><a class="btn" href="https://arxiv.org/pdf/2410.24221">PDF</a><a class="btn" href="https://egomimic.github.io/">Project</a></div>
+  </div>
+</li>
+  </ul>
+</section>
+
+<section id="experience">
+  <h2>Experience</h2>
+  <ul class="timeline">
+<li><div class="row"><span class="org">Amazon (FAR)</span><span class="muted">May 2026 – Nov. 2026</span></div><div class="role">Research Intern</div><div class="muted">Dexterous manipulation.</div></li>
+<li><div class="row"><span class="org">NVIDIA (SRL)</span><span class="muted">June 2024 – Nov. 2024</span></div><div class="role">Research Intern</div><div class="muted">Large-scale imitation learning with simulation data generation and sim-to-real policy transfer.</div></li>
+<li><div class="row"><span class="org">ByteDance</span><span class="muted">June 2020 – July 2022</span></div><div class="role">Computer Vision Engineer</div><div class="muted">Virtual human modeling and 3D perception.</div></li>
+<li><div class="row"><span class="org">SenseTime</span><span class="muted">Mar. 2018 – Aug. 2018</span></div><div class="role">Research Intern</div><div class="muted">Large-scale learning for pedestrian attribute recognition.</div></li>
+<li><div class="row"><span class="org">Horizon Robotics</span><span class="muted">Feb. 2017 – July 2017</span></div><div class="role">Research Intern</div><div class="muted">Visual recognition for autonomous driving.</div></li>
+  </ul>
+  <h3 class="sub">Education</h3>
+  <ul class="timeline">
+<li><div class="row"><span class="org">Georgia Institute of Technology</span><span class="muted">Aug. 2022 – present</span></div><div class="role">Ph.D. in Computer Science</div></li>
+<li><div class="row"><span class="org">University of California San Diego</span><span class="muted">Sep. 2018 – June 2020</span></div><div class="role">M.S. in Computer Science</div></li>
+<li><div class="row"><span class="org">University of Electronic Science and Technology of China</span><span class="muted">Sep. 2013 – June 2017</span></div><div class="role">B.Eng. in Internet of Things Engineering</div></li>
+  </ul>
+</section>
+
+<section id="service">
+  <h2>Service</h2>
+  <p><b>Reviewer:</b> RSS, CoRL, ICRA, IROS, IJRR, RA-L, NeurIPS, ICML, ICLR, CVPR, ICCV, ECCV, T-PAMI</p>
+  <p><b>Co-organizer:</b> Learning for Task and Motion Planning Workshop, RSS 2023</p>
+</section>
+</main>
+
+<footer class="wrap footer muted small">© 2026 Shuo Cheng · Last updated Dec 2026</footer>
+
+</body>
+</html>
