@@ -1,0 +1,51 @@
+# Source for the website
+
+Folders starting with `_` are not published by GitHub Pages, so nothing here is served.
+
+## Page (`site/`)
+
+`index.html` is generated; edit the inputs, not the HTML.
+
+| File | What it holds |
+|---|---|
+| `pubs.json` | All publications (title, authors, venue, awards, links) and the list of selected ones |
+| `topics.tex` | Research topics shown in the Research section |
+| `build_site.py` | Bio, experience, education, service, socials, and the page template |
+| `parse_pubs.py` | One-time helper that produced `pubs.json` from the CV's `publications.tex` (`pubs_main.tex`, `pubs_sel.tex`). `pubs.json` has been edited by hand since, so do not rerun it over the top |
+| `google-site-notice.html` | The "no longer updated" notice embedded on the old Google Site |
+
+Rebuild, from the repo root:
+
+```sh
+python3 _src/site/build_site.py . _src/site/pubs.json _src/site/topics.tex
+```
+
+Styling lives in `style.css` at the repo root.
+
+## Teasers (`teasers/`)
+
+A teaser is looked up as `assets/teasers/<id>.mp4`, then `.svg`, then `.jpg`.
+Static teasers are an HTML card rendered with headless Chrome at 2x, then resized:
+
+```sh
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+"$CHROME" --headless=new --hide-scrollbars --force-device-scale-factor=2 \
+  --window-size=1120,700 --screenshot=out.png "file://$PWD/teaser.html"
+ffmpeg -i out.png -vf scale=1600:-1 -q:v 3 ../../../assets/teasers/<id>.jpg
+```
+
+Each `teaser.html` is laid out at 1120×700 (16:10).
+
+| Folder | Output | How |
+|---|---|---|
+| `cont/` | `cont.jpg` | `teaser.html` |
+| `ot-sim2real/` | `ot-sim2real.jpg` | `python3 make2.py teaser2.html` writes the HTML, then render |
+| `league/` | `league.jpg` | `python3 make.py teaser.html` writes the HTML, then render |
+| `egoengine/` | `egoengine.jpg` | `teaser.html` (crops of the project page overview in `c/`) |
+| `vidcap/` | `vidcap.jpg` | `teaser.html` |
+| `invar/`, `nod/` | overlays used while cutting `invar.mp4` / `nod.mp4` | |
+| `human2any/` | `human2any.mp4` | `python3 make.py <story.mp4> out` |
+
+`human2any/make.py` cuts its tiles from the project's `story.mp4` (not in the repo, 30 MB);
+clip times and crop regions are in its `CLIPS` table. It writes into `out/`, which must sit next to `pdf/`.
+Then `cp out/A.mp4 ../../../assets/teasers/human2any.mp4`.

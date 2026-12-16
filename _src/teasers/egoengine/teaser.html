@@ -1,0 +1,73 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+body{width:1120px;height:700px;background:#f4f6fa;font-family:Inter,sans-serif;color:#111827;position:relative;overflow:hidden}
+.abs{position:absolute}
+.card{position:absolute;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(16,32,64,.10),0 1px 3px rgba(16,32,64,.06);overflow:hidden;display:flex;flex-direction:column}
+.hd{height:54px;flex:none;display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px 16px 0}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.cap{font-size:14.5px;font-weight:600;color:#6b7280;text-align:center}
+.act{margin:10px 16px 0;border-radius:12px;overflow:hidden;height:124px}
+.act img{width:100%;height:100%;object-fit:cover;display:block}
+.stage{margin:0 16px;border-radius:14px;padding:10px 12px 12px}
+.st{font-size:17px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff}
+.row{display:flex;align-items:center;gap:6px}
+.fr{display:flex;flex-direction:column;align-items:center;gap:5px}
+.fr img{border-radius:9px;display:block;object-fit:cover}
+.fr span{font-size:13px;font-weight:600;color:#6b7280}
+.sm{width:16px;flex:none}
+</style></head><body>
+
+<!-- input -->
+<div class="card" style="left:30px;top:30px;width:248px;height:640px">
+  <div class="hd" style="background:#fbe5d6;color:#9a3412">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>Human videos</div>
+  <div class="grid"><img src="c/h0.png"><img src="c/h1.png"><img src="c/h2.png"><img src="c/h3.png"><img src="c/h4.png"><img src="c/h5.png"></div>
+  <div class="cap" style="margin-top:8px">Egocentric videos, in the wild</div>
+  <div class="act" style="background:#fbe5d6"><img src="c/hact.png"></div>
+  <div class="cap" style="margin-top:8px">Human hand &amp; object motion</div>
+</div>
+
+<!-- engine -->
+<div class="card" style="left:316px;top:30px;width:488px;height:640px">
+  <div class="hd" style="background:#4b5563;color:#fff">EgoEngine</div>
+  <div class="stage" style="background:#f1f2fb;margin-top:12px">
+    <div class="st"><span class="num" style="background:#6366f1">1</span>Real-to-Sim digital twin<span style="font-size:13.5px;font-weight:600;color:#6b7280;margin-left:auto">3D lifting + sim assets</span></div>
+    <img src="c/r2s.png" style="width:100%;height:140px;object-fit:cover;object-position:50% 10%;border-radius:9px;display:block">
+  </div>
+  <div class="stage" style="background:#fdf0f1;margin-top:9px">
+    <div class="st"><span class="num" style="background:#e11d48">2</span>Visual generation</div>
+    <div class="row" style="justify-content:space-between">
+      <div class="fr"><img src="c/v0.png" style="width:128px;height:94px"><span>Inpaint human</span></div>
+      <svg class="sm" viewBox="0 0 16 16" height="16"><path d="M2 8h10M8 4l4 4-4 4" fill="none" stroke="#9ca3af" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="fr"><img src="c/v1.png" style="width:128px;height:94px"><span>Render robot</span></div>
+      <svg class="sm" viewBox="0 0 16 16" height="16"><path d="M2 8h10M8 4l4 4-4 4" fill="none" stroke="#9ca3af" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="fr"><img src="c/v2.png" style="width:128px;height:94px"><span>Blend</span></div>
+    </div>
+  </div>
+  <div class="stage" style="background:#f1f5f1;margin-top:9px">
+    <div class="st"><span class="num" style="background:#15803d">3</span>Action generation</div>
+    <div class="row" style="justify-content:space-around">
+      <div class="fr"><img src="c/retarget.png" style="width:160px;height:104px;object-fit:contain;background:#fff"><span>Retarget hand motion</span></div>
+      <div class="fr"><img src="c/objopt.png" style="width:116px;height:104px;object-fit:contain;background:#fff"><span>Optimize for the object</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- output -->
+<div class="card" style="left:842px;top:30px;width:248px;height:640px">
+  <div class="hd" style="background:#dbe8f8;color:#1e3a8a">
+    <svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h10M9 20v-4M9 16l-3-6 6-4 5 3"/><path d="M17 9l3-2M17 9l2 3"/><circle cx="6" cy="10" r="1.6"/><circle cx="12" cy="6" r="1.6"/></svg>Robot demos</div>
+  <div class="grid"><img src="c/r0.png"><img src="c/r1.png"><img src="c/r2.png"><img src="c/r3.png"><img src="c/r4.png"><img src="c/r5.png"></div>
+  <div class="cap" style="margin-top:8px">Robot observation videos</div>
+  <div class="act" style="background:#dbe8f8"><img src="c/ract.png"></div>
+  <div class="cap" style="margin-top:8px">Executable robot actions</div>
+</div>
+
+<svg class="abs" style="left:280px;top:322px" width="36" height="56" viewBox="0 0 36 56"><path d="M6 6 L28 28 L6 50" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg class="abs" style="left:806px;top:322px" width="36" height="56" viewBox="0 0 36 56"><path d="M6 6 L28 28 L6 50" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</body></html>

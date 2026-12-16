@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;background:transparent}
+  body{width:800px;height:500px;position:relative;overflow:hidden;font-family:Inter,sans-serif}
+  svg{position:absolute;inset:0}
+  .lab{position:absolute;color:#fff;font-weight:600;font-size:15px;line-height:1;padding:6px 9px;border-radius:7px;
+       background:rgba(15,23,42,.72);white-space:nowrap;letter-spacing:.01em}
+  .hero{font-size:19px;padding:8px 12px;border-radius:9px}
+  .badge{position:absolute;left:22px;top:22px;font-weight:700;font-size:15px;line-height:1;padding:7px 11px;border-radius:8px;
+         background:#1a4d8f;color:#fff;letter-spacing:.02em}
+</style></head><body>
+<svg width="800" height="500" viewBox="0 0 800 500" aria-hidden="true">
+  <defs><mask id="m">
+    <rect width="800" height="500" fill="#fff"/>
+    <rect x="10" y="10" width="517" height="317" rx="14" fill="#000"/>
+    <rect x="536" y="10" width="254" height="154" rx="12" fill="#000"/>
+    <rect x="536" y="173" width="254" height="154" rx="12" fill="#000"/>
+    <rect x="10" y="336" width="254" height="154" rx="12" fill="#000"/>
+    <rect x="273" y="336" width="254" height="154" rx="12" fill="#000"/>
+    <rect x="536" y="336" width="254" height="154" rx="12" fill="#000"/>
+  </mask></defs>
+  <rect width="800" height="500" fill="#eef2f7" mask="url(#m)"/>
+</svg>
+<span class="badge">Real robot · 1 demo per skill</span>
+<span class="lab hero" style="left:22px;top:287px;transform:translateY(-100%)">Make coffee: long-horizon, fine-grained</span>
+<span class="lab" style="left:546px;top:154px;transform:translateY(-100%)">&lt;1 cm slot insertion</span>
+<span class="lab" style="left:546px;top:317px;transform:translateY(-100%)">Grasp by the handle</span>
+<span class="lab" style="left:20px;top:480px;transform:translateY(-100%)">Plates to rack</span>
+<span class="lab" style="left:283px;top:480px;transform:translateY(-100%)">Novel object shapes</span>
+<span class="lab" style="left:546px;top:480px;transform:translateY(-100%)">Hang a new mug</span>
+</body></html>

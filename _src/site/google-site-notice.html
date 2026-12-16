@@ -1,0 +1,16 @@
+<div style="font-family:Inter,Helvetica,Arial,sans-serif;text-align:center;padding:28px 16px;background:#eef4ff;border-radius:14px">
+  <div style="font-size:20px;font-weight:700;color:#1e3a8a;margin-bottom:8px">This site is no longer updated.</div>
+  <div style="font-size:16px;color:#334155;margin-bottom:18px">My new homepage is <b>touristcheng.github.io</b>. Redirecting in <span id="s">5</span> s…</div>
+  <a href="https://touristcheng.github.io" target="_top" style="display:inline-block;padding:10px 22px;background:#1e40af;color:#fff;border-radius:999px;font-size:16px;font-weight:600;text-decoration:none">Go to the new site →</a>
+</div>
+<script>
+  var n = 5, el = document.getElementById('s');
+  var t = setInterval(function () {
+    n -= 1; el.textContent = n;
+    if (n <= 0) {
+      clearInterval(t);
+      try { window.top.location.href = 'https://touristcheng.github.io'; }
+      catch (e) { window.open('https://touristcheng.github.io', '_blank'); }
+    }
+  }, 1000);
+</script>

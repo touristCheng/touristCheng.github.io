@@ -4,6 +4,13 @@ Live at **https://touristcheng.github.io**
 
 A static site (`index.html`, `style.css`, `assets/`) served by GitHub Pages from the `main` branch.
 
+`index.html` is generated, and the teaser images are made by scripts: both live in [`_src/`](_src/README.md),
+which GitHub Pages does not publish. Edit the inputs there and rebuild:
+
+```sh
+python3 _src/site/build_site.py . _src/site/pubs.json _src/site/topics.tex
+```
+
 ## CV
 
 `assets/cv.pdf` is built from the LaTeX source in

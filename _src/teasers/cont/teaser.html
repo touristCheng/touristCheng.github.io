@@ -1,0 +1,85 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0}
+  body{width:1120px;height:700px;background:#f4f6fa;font-family:Inter,sans-serif;color:#111827;position:relative;overflow:hidden}
+  .card{position:absolute;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(16,32,64,.10),0 1px 3px rgba(16,32,64,.06);overflow:hidden}
+  .top{height:168px;display:flex;align-items:center;justify-content:center}
+  .meta{padding:16px 20px 0}
+  .t{font-size:25px;font-weight:800;letter-spacing:-.01em}
+  .s{font-size:17px;font-weight:500;color:#57606a;margin-top:4px;line-height:1.3}
+  .num{display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;margin-right:10px;vertical-align:3px}
+  .c1{left:34px;top:34px;width:232px;height:300px}
+  .c2{left:308px;top:34px;width:232px;height:300px}
+  .c3{left:582px;top:34px;width:232px;height:300px}
+  .c4{left:856px;top:34px;width:232px;height:300px}
+  .c5{left:34px;top:418px;width:1054px;height:248px;display:flex;align-items:center}
+  .scene{width:208px;height:auto;border-radius:10px;display:block}
+  .logos{display:flex;gap:16px;align-items:center}
+  .logos img{width:58px;height:58px;object-fit:contain;border-radius:12px}
+  .code{white-space:nowrap;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.55;color:#374151;background:#fff;border:1.5px solid #fed7aa;border-radius:12px;padding:10px 14px}
+  .code b{color:#c2410c}
+  .code .k{color:#9ca3af}
+  .lib{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .nets{display:flex;gap:18px}.net svg{width:58px;height:50px}
+  .net{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:16px;font-weight:600;color:#374151}
+  .arrow{position:absolute}
+  .lab{position:absolute;font-size:16px;font-weight:700;color:#475569}
+  .exec{display:flex;align-items:center;gap:18px;margin-left:auto;margin-right:26px}
+  .exec img{width:250px;height:193px;object-fit:cover;border-radius:14px}
+  .left5{padding:0 0 0 34px;width:360px}
+  .left5 .t{font-size:28px}
+  .left5 .s{font-size:19px;margin-top:8px}
+</style></head>
+<body>
+<!-- 1 Task -->
+<div class="card c1">
+  <div class="top" style="background:#eef2f7"><img class="scene" src="img/im-000.png" alt=""></div>
+  <div class="meta"><div class="t">Task</div><div class="s">Initial and goal states, given as predicates</div></div>
+</div>
+<!-- 2 LLMs -->
+<div class="card c2">
+  <div class="top" style="background:#f3efff"><div class="logos"><img src="img/logo1.png" alt=""><img src="img/im-004.png" alt=""><img src="img/logo0.png" alt=""></div></div>
+  <div class="meta"><div class="t"><span class="num" style="background:#7c3aed">1</span>LLMs plan</div><div class="s">Plan the task and spot missing skills</div></div>
+</div>
+<!-- 3 Skill + reward -->
+<div class="card c3">
+  <div class="top" style="background:#fff4ea"><div class="code"><b>Insert</b>(peg, hole)<br><span class="k">PRE</span> Holding(peg)<br><span class="k">EFF</span> In(peg, hole)<br><span class="k">r</span> &nbsp;dis_to_obj&hellip;</div></div>
+  <div class="meta"><div class="t"><span class="num" style="background:#ea580c">2</span>New skills</div><div class="s">Operators and dense rewards, written by the LLM</div></div>
+</div>
+<!-- 4 Library -->
+<div class="card c4">
+  <div class="top" style="background:#eaf1fb">
+    <div class="lib">
+      <div class="nets">
+        <div class="net"><svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true"><g stroke="#38bdf8" stroke-width="2" fill="none"><path d="M8 8 23 20 8 32M8 8l15-0M8 32h15M23 8l15 12-15 12M23 20h15"/></g><g fill="#fff" stroke="#0ea5e9" stroke-width="3"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="32" r="5"/><circle cx="23" cy="8" r="5"/><circle cx="23" cy="20" r="5"/><circle cx="23" cy="32" r="5"/><circle cx="38" cy="20" r="5"/></g></svg>Pick</div>
+        <div class="net"><svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true"><g stroke="#94a3b8" stroke-width="2" fill="none"><path d="M8 8 23 20 8 32M8 8l15-0M8 32h15M23 8l15 12-15 12M23 20h15"/></g><g fill="#fff" stroke="#64748b" stroke-width="3"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="32" r="5"/><circle cx="23" cy="8" r="5"/><circle cx="23" cy="20" r="5"/><circle cx="23" cy="32" r="5"/><circle cx="38" cy="20" r="5"/></g></svg>Place</div>
+        <div class="net"><svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true"><g stroke="#fbbf24" stroke-width="2" fill="none"><path d="M8 8 23 20 8 32M8 8l15-0M8 32h15M23 8l15 12-15 12M23 20h15"/></g><g fill="#fff" stroke="#f59e0b" stroke-width="3"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="32" r="5"/><circle cx="23" cy="8" r="5"/><circle cx="23" cy="20" r="5"/><circle cx="23" cy="32" r="5"/><circle cx="38" cy="20" r="5"/></g></svg>Insert</div>
+      </div>
+    </div>
+  </div>
+  <div class="meta"><div class="t"><span class="num" style="background:#1a4d8f">3</span>Skill library</div><div class="s">Learn each skill with RL, so the library keeps growing</div></div>
+</div>
+
+<!-- row arrows -->
+<svg class="arrow" style="left:268px;top:166px" width="38" height="36" viewBox="0 0 38 36" aria-hidden="true"><path d="M4 18h26M20 8l10 10-10 10" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg class="arrow" style="left:542px;top:166px" width="38" height="36" viewBox="0 0 38 36" aria-hidden="true"><path d="M4 18h26M20 8l10 10-10 10" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg class="arrow" style="left:816px;top:166px" width="38" height="36" viewBox="0 0 38 36" aria-hidden="true"><path d="M4 18h26M20 8l10 10-10 10" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+<!-- down / up between library and execution -->
+<svg class="arrow" style="left:930px;top:340px" width="30" height="74" viewBox="0 0 30 74" aria-hidden="true"><path d="M15 4v60M6 54l9 10 9-10" fill="none" stroke="#1a4d8f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span class="lab" style="left:966px;top:366px">Instantiate</span>
+<svg class="arrow" style="left:683px;top:340px" width="30" height="74" viewBox="0 0 30 74" aria-hidden="true"><path d="M15 70V10M6 20l9-10 9 10" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span class="lab" style="left:722px;top:366px">Feedback</span>
+
+<!-- 5 Execution -->
+<div class="card c5">
+  <div class="left5"><div class="t">Solve long-horizon tasks</div><div class="s">Compose learned skills; failures feed back as a curriculum for new skills.</div></div>
+  <div class="exec">
+    <img src="img/im-002.png" alt="">
+    <svg width="44" height="40" viewBox="0 0 44 40" aria-hidden="true"><path d="M6 6l14 14L6 34M22 6l14 14-14 14" fill="none" stroke="#86d37f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <img src="img/im-003.png" alt="">
+  </div>
+</div>
+</body></html>

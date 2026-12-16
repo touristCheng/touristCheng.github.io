@@ -1,0 +1,98 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0}
+  body{width:1120px;height:700px;font-family:Inter,sans-serif;color:#111827;
+       background:linear-gradient(135deg,#f6f8fb,#e9eef6);box-sizing:border-box;padding:34px 36px;
+       display:flex;flex-direction:column;justify-content:center;gap:28px;overflow:hidden}
+  .pipe{display:flex;align-items:stretch;gap:10px;height:404px}
+  .stage{display:flex;flex-direction:column;gap:12px}
+  .label{font-size:21px;font-weight:700;color:#1a4d8f;letter-spacing:.04em;text-transform:uppercase;height:26px;white-space:nowrap}
+  .panel{flex:1;background:#fff;border-radius:18px;box-shadow:0 10px 26px rgba(16,32,64,.12);
+         padding:16px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:12px}
+  .arrow{align-self:center;margin-top:38px;flex:none}
+  /* frames */
+  .stack{position:relative;height:100%}
+  .stack img{position:absolute;width:212px;height:105px;object-fit:cover;border-radius:10px;border:3px solid #fff;
+             box-shadow:0 6px 16px rgba(16,32,64,.22)}
+  .s1{left:0;top:26px}.s2{left:14px;top:112px}.s3{left:28px;top:198px}
+  .cap{font-size:17px;color:#57606a;font-weight:600}
+  /* recognition */
+  .recog img{width:100%;height:122px;object-fit:cover;border-radius:10px;display:block}
+  .chips{display:flex;flex-direction:column;gap:8px}
+  .chip{font-size:17px;font-weight:600;padding:6px 10px;border-radius:8px;background:#eaf1fb;color:#1a4d8f}
+  .chip.g{background:#e7f6ec;color:#15803d}
+  /* vectorization */
+  .vec{flex-direction:row;align-items:center;gap:16px}
+  .bar{display:flex;flex-direction:column;width:34px;border-radius:6px;overflow:hidden;border:2px solid #d0d7de}
+  .bar i{display:block;height:17px}
+  .legend{display:flex;flex-direction:column;gap:7px;font-size:17px;font-weight:600;color:#374151}
+  .legend span{display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .legend b{width:12px;height:12px;border-radius:3px;display:inline-block}
+  /* captioning */
+  .lstm{display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;align-items:center;gap:8px}
+  .row .k{font-size:16px;font-weight:700;color:#57606a;width:74px}
+  .cell{width:44px;height:36px;border-radius:8px;background:#fde7d6;border:2px solid #e8590c;box-sizing:border-box}
+  .cell.e{background:#eaf1fb;border-color:#1a4d8f}
+  .words{display:flex;gap:6px;margin-left:82px}
+  .words span{width:44px;text-align:center;font-size:14px;font-weight:700;color:#e8590c}
+  /* captions */
+  .compare{background:#fff;border-radius:18px;box-shadow:0 10px 26px rgba(16,32,64,.12);padding:20px 26px;
+           display:flex;flex-direction:column;gap:12px}
+  .line{display:flex;gap:18px;align-items:baseline;font-size:23px;line-height:1.35}
+  .tag{flex:none;width:118px;font-size:17px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .ord .tag{color:#8b949e}.ord .txt{color:#6b7280}
+  .ours .tag{color:#1a4d8f}.ours .txt{font-weight:600}
+  em{font-style:normal;color:#e8590c;font-weight:800}
+  hr{border:0;border-top:2px solid #eef1f5;margin:0}
+</style></head>
+<body>
+<div class="pipe">
+  <div class="stage" style="width:250px">
+    <div class="label">Video frames</div>
+    <div class="stack"><img class="s1" src="raw.png"><img class="s2" src="raw.png" style="object-position:30% 50%"><img class="s3" src="raw.png" style="object-position:70% 50%"></div>
+  </div>
+  <svg class="arrow" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 17h24M18 7l10 10-10 10" fill="none" stroke="#1a4d8f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="stage" style="width:250px">
+    <div class="label">Recognition</div>
+    <div class="panel recog"><img src="pose.png">
+      <div class="chips"><span class="chip">Player detection</span><span class="chip g">Pose &amp; motion</span></div>
+    </div>
+  </div>
+  <svg class="arrow" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 17h24M18 7l10 10-10 10" fill="none" stroke="#1a4d8f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="stage" style="width:196px">
+    <div class="label">Vectorize</div>
+    <div class="panel vec">
+      <div class="bar">
+        <i style="background:#f59e0b"></i><i style="background:#f59e0b"></i><i style="background:#ef4444"></i><i style="background:#ef4444"></i>
+        <i style="background:#22c55e"></i><i style="background:#22c55e"></i><i style="background:#3b82f6"></i><i style="background:#3b82f6"></i>
+        <i style="background:#8b5cf6"></i><i style="background:#8b5cf6"></i><i style="background:#14b8a6"></i><i style="background:#14b8a6"></i>
+        <i style="background:#9ca3af"></i><i style="background:#9ca3af"></i>
+      </div>
+      <div class="legend">
+        <span><b style="background:#f59e0b"></b>Head</span><span><b style="background:#ef4444"></b>Shoulder</span>
+        <span><b style="background:#22c55e"></b>Elbow</span><span><b style="background:#3b82f6"></b>Wrist</span>
+        <span><b style="background:#8b5cf6"></b>Hip</span><span><b style="background:#14b8a6"></b>Knee</span>
+        <span><b style="background:#9ca3af"></b>Flow</span>
+      </div>
+    </div>
+  </div>
+  <svg class="arrow" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 17h24M18 7l10 10-10 10" fill="none" stroke="#1a4d8f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="stage" style="width:258px">
+    <div class="label">Captioning</div>
+    <div class="panel lstm">
+      <div class="row"><span class="k">Encoder</span><span class="cell e"></span><span class="cell e"></span><span class="cell e"></span></div>
+      <div class="row"><span class="k">Decoder</span><span class="cell"></span><span class="cell"></span><span class="cell"></span></div>
+      <div class="words"><span>passes</span><span>the</span><span>ball</span></div>
+      <div class="cap" style="margin-top:4px">LSTM encoder–decoder</div>
+    </div>
+  </div>
+</div>
+<div class="compare">
+  <div class="line ord"><span class="tag">Ordinary</span><span class="txt">A group of men are running around, playing a game of basketball.</span></div>
+  <hr>
+  <div class="line ours"><span class="tag">Ours</span><span class="txt">A man <em>passes the ball</em> to his teammate, who <em>makes a three-point shot</em>. His teammate <em>gets the rebound</em> and <em>makes a slam dunk</em>.</span></div>
+</div>
+</body></html>
