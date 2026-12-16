@@ -17,7 +17,7 @@ CLIPS = {
     'pour':    ('C0025', 41.0, 66.5, (240, 120, 1000, 740), 'Pour into the bowl'),
     'pancake': ('C0234', 32.3, 68.5, (150, 60, 1480, 1000), 'Flip the pancake'),
     'hammer':  ('C0134', 16.3, 37.5, (320, 230, 1150, 846), 'Use the hammer'),
-    'fruit':   ('C0043', 9.8, 26.0, (180, 60, 1080, 795), 'Fruit into the bowl'),
+    'fruit':   ('C0043', 9.8, 24.5, (180, 60, 1080, 795), 'Fruit into the bowl'),
     'mustard': ('C0038', 16.8, 31.5, (150, 60, 1150, 845), 'Bottle onto the plate'),
     'scissors':('C0243', 31.0, 55.0, (150, 150, 1010, 750), 'Place the scissors'),
 }
