@@ -20,6 +20,8 @@ CLIPS = {
     'roller': (39.0, 43.0, (96, 110, 1152, 860), (0.4, 0.65), 'RBY-1', 'rby'),
     'lay1':   (64.2, 70.6, (96, 470, 552, 366), (0.5, 0.5), 'Franka', 'franka'),
     'simA':   (91.55, 92.28, (322, 418, 150, 232), (0.5, 0.5), None, None),
+    'steerL': (54.3, 58.45, (340, 410, 540, 505), (0.5, 0.5), None, None),
+    'steerR': (54.3, 58.45, (1228, 410, 540, 505), (0.5, 0.5), None, None),
     'gbowl':  (87.0, 88.2, (450, 400, 150, 232), (0.5, 0.5), None, None),
     'gmug2':  (59.5, 60.5, (1596, 336, 84, 130), (0.5, 0.5), None, None),
     'gbox':   (88.75, 89.45, (445, 470, 150, 232), (0.5, 0.5), None, None),
@@ -42,6 +44,7 @@ def crop_for(region, focus, aspect):
     cy = y + (h - ch) * focus[1]
     return [int(round(v)) // 2 * 2 for v in (cw, ch, cx, cy)]
 
+SLOW = {'steerL': 1.25, 'steerR': 1.25}   # play this much slower, then hold the last frame
 REPEAT = {'simA': 4, 'gbowl': 2, 'gmug2': 3, 'gbox': 4, 'ghandle': 3}
 
 def tile_video(name, w, h, tag):
@@ -50,7 +53,10 @@ def tile_video(name, w, h, tag):
     n = REPEAT.get(name, 1)
     cw, ch, cx, cy = crop_for(region, focus, w / h)
     out = f'{OUT}/{tag}_{name}.mp4'
-    vf = f'crop={cw}:{ch}:{cx}:{cy},scale={w}:{h}:flags=lanczos,setpts=(PTS-STARTPTS)*{L / n / d:.4f},fps=30'
+    k = SLOW.get(name, L / n / d)
+    vf = f'crop={cw}:{ch}:{cx}:{cy},scale={w}:{h}:flags=lanczos,setpts=(PTS-STARTPTS)*{k:.4f},fps=30'
+    if name in SLOW:
+        vf += f',tpad=stop_mode=clone:stop_duration={L}'
     if n > 1:
         vf += f',loop=loop={n - 1}:size={round(30 * L / n)}:start=0'
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(s), '-t', str(d), '-i', SRC, '-vf', vf,
@@ -101,27 +107,33 @@ def composite(bg, fg, tiles, vids, out):
     subprocess.run(cmd, check=True)
 
 # ================= A: human video | 3x3 robot wall
+def steer_labels(sts):
+    spec = [('#b91c1c', '&#10007; No steering'), ('#15803d', '&#10003; Constraint-steered')]
+    return ''.join(f'''<div class="abs" style="left:{x + 6}px;top:{y + h - 30}px;padding:3px 9px;border-radius:999px;background:{c};color:#fff;font-size:12px;font-weight:700;white-space:nowrap">{t}</div>'''
+                   for (x, y, w, h), (c, t) in zip(sts, spec))
+
 def design_a():
     lx, cw_l = 30, 410
     rx, cw_r = 482, 608
     ix, iw = lx + 14, cw_l - 28
     mx, mw = ix + 10, iw - 20
-    boxes = [(92, 188), (288, 178), (474, 188)]
-    hv = (mx, 92 + 38, mw, 140)
-    gp = (mx, 288 + 38, mw, 130)
+    boxes = [(92, 160), (260, 156), (424, 238)]
+    hv = (mx, 92 + 38, mw, 112)
+    gp = (mx, 260 + 38, mw, 108)
     GN = ['gmug2', 'gbox', 'simA', 'ghandle']
-    gps = [(mx + 1 + i * 91, gp[1], 84, 130) for i in range(4)]
-    sv = (mx, 474 + 38, mw, 140)
+    gps = [(mx + 1 + i * 91, gp[1], 84, 108) for i in range(4)]
+    sts = [(mx, 516, 174, 136), (mx + 184, 516, 174, 136)]
     pad, gap = 14, 8
     tw = (cw_r - 2 * pad - 2 * gap) // 6 * 2
     th = (640 - 52 - 2 * pad - 2 * gap) // 6 * 2
     order = ['roller', 'lay1', 'sort', 'fbowl', 'long', 'hpour', 'lay2', 'rbycup', 'lay3']
     tiles = [(rx + pad + (i % 3) * (tw + gap), 30 + 52 + pad + (i // 3) * (th + gap), tw, th) for i in range(9)]
     vids = [tile_video('humanw', hv[2], hv[3], 'A'), ] + [tile_video(n, g[2], g[3], 'A') for n, g in zip(GN, gps)] + \
+           [tile_video(n, g[2], g[3], 'A') for n, g in zip(['steerL', 'steerR'], sts)] + \
            [tile_video(n, w, h, 'A') for n, (_, _, w, h) in zip(order, tiles)]
     sec = [('#fdf0e6', '#9a3412', 'Object motion prior', 'from human video'),
            ('#f6ecf9', '#7e22ce', 'Grasp prior', 'from sim interaction'),
-           ('#fdf6dd', '#a16207', 'Test-time composition', 'diffusion steering')]
+           ('#fdf6dd', '#a16207', 'Test-time composition', 'constraint steering')]
     secs = ''.join(f'''<div class="abs" style="left:{ix}px;top:{y}px;width:{iw}px;height:{h}px;background:{bgc};border-radius:14px">
       <div style="display:flex;align-items:baseline;justify-content:space-between;padding:9px 12px 0">
         <span style="font-size:17px;font-weight:800;color:{fgc}">{t}</span><span style="font-size:13.5px;font-weight:600;color:#6b7280">{sub}</span></div></div>'''
@@ -134,24 +146,26 @@ def design_a():
   <div class="hd" style="background:#dbe8f8;color:#1e3a8a;font-size:20px">Learn priors, compose at test time</div>
 </div>
 {secs}
-<div class="abs" style="left:{sv[0]}px;top:{sv[1]}px;width:{sv[2]}px;height:{sv[3]}px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 6px;box-sizing:border-box;overflow:hidden">
-  <img src="../pdf/el_pc.png" style="height:64px;display:block">
-  <svg width="12" height="14" viewBox="0 0 12 14"><path d="M1 1l9 6-9 6z" fill="#9ca3af"/></svg>
-  <img src="../pdf/el_nn.png" style="height:132px;display:block">
-  <img src="../pdf/el_land.png" style="height:116px;display:block;margin-left:-6px">
-  <div style="display:flex;flex-direction:column;gap:6px"><img src="../pdf/el_ok.png" style="height:62px;display:block"><img src="../pdf/el_bad1.png" style="height:62px;display:block"></div>
+<div class="abs" style="left:{mx}px;top:458px;width:{mw}px;height:24px;display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;white-space:nowrap">
+  <span style="padding:3px 9px;border-radius:999px;background:#fbe3d0;color:#9a3412">Motion prior</span><span style="color:#a16207;font-weight:800">+</span>
+  <span style="padding:3px 9px;border-radius:999px;background:#eedcf5;color:#7e22ce">Grasp prior</span>
+  <span style="font-size:12px;font-weight:600;color:#6b7280;margin-left:3px">joint diffusion sampling</span>
+</div>
+<div class="abs" style="left:{mx}px;top:486px;width:{mw}px;height:24px;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;white-space:nowrap">
+  <span style="padding:3px 9px;border-radius:999px;background:#1f2937;color:#fff">Robot constraints</span>
+  <span style="font-size:12px;font-weight:600;color:#374151">steer toward: kinematics · no collision</span>
 </div>
 <div class="card" style="left:{rx}px;top:30px;width:{cw_r}px;height:640px">
   <div class="hd" style="background:#eef0f4;color:#1f2937">Zero-shot on any robot</div>
 </div>
-''' + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:#111;border-radius:10px"></div>' for x, y, w, h in [hv] + gps + tiles) + '</body></html>'
+''' + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:#111;border-radius:10px"></div>' for x, y, w, h in [hv] + gps + sts + tiles) + '</body></html>'
     fg = HEAD + holes([hv], ('#fdf0e6', 0)) + \
-        ''.join(f'<div class="hole" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;box-shadow:0 0 0 5px {c}"></div>' for (x, y, w, h), c in [(hv, '#fdf0e6')] + [(g, '#f6ecf9') for g in gps]) + \
-        holes(tiles, ('#fff', 6)) + pills(tiles, order) + badge(284, '+') + badge(470, '&darr;') + f'''
+        ''.join(f'<div class="hole" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;box-shadow:0 0 0 5px {c}"></div>' for (x, y, w, h), c in [(hv, '#fdf0e6')] + [(g, '#f6ecf9') for g in gps] + [(g, '#fdf6dd') for g in sts]) + \
+        holes(tiles, ('#fff', 6)) + pills(tiles, order) + badge(256, '+') + badge(420, '&darr;') + steer_labels(sts) + f'''
 <svg class="abs" style="left:{lx + cw_l + 2}px;top:330px" width="40" height="40" viewBox="0 0 40 40"><path d="M12 6 L28 20 L12 34" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </body></html>'''
     shot(bg, f'{OUT}/A_bg.png', False); shot(fg, f'{OUT}/A_fg.png', True)
-    composite(f'{OUT}/A_bg.png', f'{OUT}/A_fg.png', [hv] + gps + tiles, vids, f'{OUT}/A.mp4')
+    composite(f'{OUT}/A_bg.png', f'{OUT}/A_fg.png', [hv] + gps + sts + tiles, vids, f'{OUT}/A.mp4')
 
 # ================= B: hub, human video in the centre, 8 robots around
 def design_b():
