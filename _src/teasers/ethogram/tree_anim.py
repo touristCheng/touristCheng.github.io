@@ -34,8 +34,9 @@ ROWS = [  # predicate, qualifier, category
 Y0 = 50
 DY = (H - 46 - Y0) / (len(ROWS) - 1)
 ry = [Y0 + i * DY for i in range(len(ROWS))]
-PX, QX, CX = (80, 142), (164, 274), (292, 440)          # pill x-extents
-BX0, BX1 = 456, W - 10                                  # bar track
+PX, QX, CX = (74, 130), (146, 254), (268, 396)          # pill x-extents
+BX0, BX1 = 410, 476                                     # bar track
+AX0, AX1 = 500, W - 2                                   # agent box
 ROOT = (2, 68)
 PH = 22                                                 # pill height
 
@@ -85,6 +86,24 @@ def edge(ax, x0, y0, x1, y1, color, prog, dashed=False, alpha=1):
     pts = np.array(pts)
     ax.plot(pts[:, 0], pts[:, 1], color=color, lw=1.7 * S * 0.75, alpha=alpha, solid_capstyle='round', ls=(0, (3, 2.2)) if dashed else '-')
 
+def bez(p0, p1, u):
+    xm = (p0[0] + p1[0]) / 2
+    v = [np.array(p0), np.array((xm, p0[1])), np.array((xm, p1[1])), np.array(p1)]
+    return (1 - u) ** 3 * v[0] + 3 * (1 - u) ** 2 * u * v[1] + 3 * (1 - u) * u ** 2 * v[2] + u ** 3 * v[3]
+
+def draw_agent(ax, ay, a):
+    bh = 96
+    ax.add_patch(FancyBboxPatch((AX0, ay - bh / 2), AX1 - AX0, bh, boxstyle='round,pad=0,rounding_size=12', fc='#312e81', ec='none', alpha=a))
+    cx, cy = (AX0 + AX1) / 2, ay - 14
+    ax.plot([cx, cx], [cy - 15, cy - 21], color='white', lw=1.6 * S * 0.75, alpha=a)                 # antenna
+    ax.add_patch(Circle((cx, cy - 22), 2.6, fc='#a5b4fc', ec='none', alpha=a))
+    ax.add_patch(FancyBboxPatch((cx - 17, cy - 14), 34, 26, boxstyle='round,pad=0,rounding_size=7', fc='white', ec='none', alpha=a))
+    for dx in (-7, 7): ax.add_patch(Circle((cx + dx, cy - 2), 3.2, fc='#312e81', ec='none', alpha=a))
+    ax.plot([cx - 5, cx + 5], [cy + 6, cy + 6], color='#312e81', lw=1.6 * S * 0.75, alpha=a, solid_capstyle='round')
+    ax.text(cx, ay + 22, 'Agent', ha='center', va='center', fontproperties=F['xbold'], fontsize=12 * S * 0.75, color='white', alpha=a)
+    ax.text(cx, ay + bh / 2 + 16, 'proposes\nbranches,\ngenerates\ndemos', ha='center', va='top', fontproperties=F['semi'],
+            fontsize=8.8 * S * 0.75, color='#4338ca', alpha=a, linespacing=1.25)
+
 tmp = tempfile.mkdtemp()
 fig = plt.figure(figsize=(W * S / 100, H * S / 100), dpi=100)
 ax = fig.add_axes([0, 0, 1, 1])
@@ -92,13 +111,34 @@ for f in range(N_FR):
     t = f / FPS
     ax.cla(); ax.set_xlim(0, W); ax.set_ylim(H, 0); ax.axis('off')
     # column headers
-    for x, s in ((ROOT[0] + 2, ''), (PX[0], 'Predicate'), (QX[0], 'Qualifier'), (CX[0], 'Category'), (BX0, 'Data per branch')):
+    for x, s in ((ROOT[0] + 2, ''), (PX[0], 'Predicate'), (QX[0], 'Qualifier'), (CX[0], 'Category'), (BX0, 'Data')):
         ax.text(x, 18, s, ha='left', va='center', fontproperties=F['bold'], fontsize=10 * S * 0.75, color='#6b7280')
     ax.plot([0, W], [30, 30], color='#eceff3', lw=1 * S * 0.75)
     # root
     rootY = (ry[0] + ry[-1]) / 2
     a = ease(t / 0.3)
     pill(ax, ROOT[0], ROOT[1], rootY, 'Ethogram', '#1f2937', '#1f2937', 'white', 'bold', 10, a)
+    ag = ease((t - 1.2) / 0.4)
+    draw_agent(ax, rootY, ag)
+    A = (AX0, rootY)
+    for i in range(len(ROWS)):
+        if i == NEW and t < T_PROPOSE: continue
+        pts = np.array([bez(A, (BX1 + 3, ry[i]), u) for u in np.linspace(0, 1, 30)])
+        ax.plot(pts[:, 0], pts[:, 1], color='#a5b4fc', lw=1.8 * S * 0.75, alpha=ag, ls=(0, (2, 2)) if (i == NEW and t < T_VERIFY) else '-')
+    for tt, cc, j in counts_t:                      # agent -> branch: one generated demo
+        u = (t - (tt - 0.32)) / 0.32
+        if 0 <= u <= 1:
+            x, y = bez(A, (BX1 + 3, ry[j]), 1 - u)  # travel from agent toward the branch
+            ax.add_patch(Circle((x, y), 5.8, fc=COL[ROWS[j][0]], ec='white', lw=1.4 * S * 0.75))
+    for k in range(3):                              # failing branch -> agent: diagnostics
+        u = (t - T_FAIL0 - 0.12 - k * 0.22) / 0.45
+        if 0 <= u <= 1:
+            x, y = bez(A, (BX1 + 3, ry[FAIL]), u)
+            ax.add_patch(Circle((x, y), 5.8, fc='#dc2626', ec='white', lw=1.4 * S * 0.75))
+    u = (t - T_PROPOSE + 0.45) / 0.45                # agent -> new branch: proposal
+    if 0 <= u <= 1:
+        x, y = bez(A, (BX1 + 3, ry[NEW]), 1 - u)
+        ax.add_patch(Circle((x, y), 5.8, fc='#9ca3af', ec='white', lw=1.4 * S * 0.75))
     seen_p = {}
     for i, (p, q, cat) in enumerate(ROWS):
         colr = COL[p]
@@ -128,18 +168,18 @@ for f in range(N_FR):
         if t >= tc:
             failing = i == FAIL and T_FAIL0 <= t < T_FAIL1
             ec = '#dc2626' if failing else ecol
-            pill(ax, CX[0], CX[1], ry[i], cat, 'white', ec, '#374151', 'med', 9.6, ease((t - tc) / 0.25), dashed, lw=1.6 if failing else 1.3)
+            pill(ax, CX[0], CX[1], ry[i], cat, 'white', ec, '#374151', 'med', 9.2, ease((t - tc) / 0.25), dashed, lw=1.6 if failing else 1.3)
         # proposed tag
         if proposed and T_PROPOSE <= t < T_VERIFY:
             a = ease((t - T_PROPOSE) / 0.3)
-            ax.text(BX0, ry[i], '+ proposed by agent', ha='left', va='center', fontproperties=F['semi'], fontsize=9.6 * S * 0.75, color='#6b7280', alpha=a, style='italic')
+            ax.text(BX0, ry[i], '+ proposed', ha='left', va='center', fontproperties=F['semi'], fontsize=9.6 * S * 0.75, color='#6b7280', alpha=a, style='italic')
         if proposed and T_VERIFY <= t < T_VERIFY + 0.8:
             ax.text(CX[1] + 4, ry[i] - 13, '✓ verified', ha='right', va='center', fontproperties=F['bold'], fontsize=8.6 * S * 0.75, color='#15803d',
                     alpha=1 - ease((t - T_VERIFY - 0.5) / 0.3))
         # failure / fix badge
         if i == FAIL and T_FAIL0 <= t < T_FIX1:
             fail = t < T_FAIL1
-            ax.text(CX[1] - 2, ry[i] - 14.5, '✗ rollout fails → agent revises recipe' if fail else '✓ fixed, back in the queue',
+            ax.text(CX[1] - 2, ry[i] - 14.5, '✗ rollout fails → feedback to agent' if fail else '✓ agent revised the recipe',
                     ha='right', va='center', fontproperties=F['bold'], fontsize=8.4 * S * 0.75, color='#dc2626' if fail else '#15803d')
         # bars
         if (not proposed and t >= tc) or (proposed and t >= T_VERIFY):
@@ -153,9 +193,9 @@ for f in range(N_FR):
                 ax.add_patch(Circle((BX0 + (BX1 - BX0) * frac + 0.5, ry[i]), 7.5, fc='none', ec='#111827', lw=1.6 * S * 0.75))
     # scheduler caption
     a = ease((t - T_SCHED0) / 0.4)
-    ax.add_patch(Circle((CX[0] + 6, H - 12), 6, fc='none', ec='#111827', lw=1.5 * S * 0.75, alpha=a))
-    ax.text(CX[0] + 17, H - 12, 'scheduler picks the emptiest branch', ha='left', va='center', fontproperties=F['semi'], fontsize=9.4 * S * 0.75, color='#374151', alpha=a)
-    ax.text(PX[0] - 6, H - 12, '··· insert · press · push · pull · strike', ha='left', va='center', fontproperties=F['med'],
+    ax.add_patch(Circle((QX[0] + 56 + 6, H - 12), 6, fc='none', ec='#111827', lw=1.5 * S * 0.75, alpha=a))
+    ax.text(QX[0] + 56 + 17, H - 12, 'scheduler asks the agent for the emptiest branch', ha='left', va='center', fontproperties=F['semi'], fontsize=9.4 * S * 0.75, color='#374151', alpha=a)
+    ax.text(PX[0] - 6, H - 12, '··· 10 predicates', ha='left', va='center', fontproperties=F['med'],
             fontsize=9.4 * S * 0.75, color='#9ca3af', alpha=ease((t - T_P) / 0.5))
     fig.savefig(os.path.join(tmp, f'{f:04d}.png'), facecolor='white')
 plt.close(fig)

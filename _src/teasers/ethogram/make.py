@@ -105,10 +105,10 @@ def design():
 
     bg = HEAD.replace('<body>', '<body style="background:#f4f6fa">') + f'''
 <div class="card" style="left:{lx}px;top:30px;width:{lw}px;height:640px">
-  <div class="hd" style="background:#dbe8f8;color:#1e3a8a">Grow a behavior tree, balance every branch</div></div>
+  <div class="hd" style="background:#dbe8f8;color:#1e3a8a">Agent generates data along a behavior tree</div></div>
 <div class="abs" style="left:{lx + 14}px;top:{ty - 24}px;width:572px;display:flex;justify-content:space-between;align-items:baseline">
   <span style="font-size:14px;font-weight:800;color:#111827">Ethogram-100K</span>
-  <span style="font-size:12px;font-weight:600;color:#6b7280">10 predicates &middot; 32,060 behavior configs &middot; 99,977 trajectories</span></div>
+  <span style="font-size:12px;font-weight:600;color:#6b7280">32,060 behavior configs &middot; 99,977 agent-generated trajectories</span></div>
 {th_html}
 <div class="box" style="left:{lx + 14}px;top:600px;width:270px;height:56px;background:#e8f6ef;gap:10px">
   <div style="font-size:26px;font-weight:800;color:#047857;line-height:1">6.1&times;</div>
