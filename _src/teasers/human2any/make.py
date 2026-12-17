@@ -1,8 +1,8 @@
 """Human2Any teaser videos: A (human video | robot wall) and B (human video hub with 8 robots)."""
 import os, subprocess, sys
 
-SRC = sys.argv[1]
-OUT = sys.argv[2]          # output folder
+SRC = os.path.abspath(sys.argv[1])
+OUT = os.path.abspath(sys.argv[2])         # output folder
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 L = 8.0                    # loop length, seconds
 W, H = 1120, 700
@@ -53,6 +53,8 @@ def tile_video(name, w, h, tag):
     n = REPEAT.get(name, 1)
     cw, ch, cx, cy = crop_for(region, focus, w / h)
     out = f'{OUT}/{tag}_{name}.mp4'
+    if not os.path.exists(SRC) and os.path.exists(out):
+        return out                                # story.mp4 gone: reuse the tile cut last time
     k = SLOW.get(name, L / n / d)
     vf = f'crop={cw}:{ch}:{cx}:{cy},scale={w}:{h}:flags=lanczos,setpts=(PTS-STARTPTS)*{k:.4f},fps=30'
     if name in SLOW:
@@ -115,7 +117,7 @@ def manifold_video(w, h):
 
 def manifold_labels(r):
     x, y, w, h = r
-    arrows = ''.join(f'''<svg class="abs" style="left:{x - 9}px;top:{ay}px" width="8" height="12" viewBox="0 0 8 12"><path d="M1 1l6 5-6 5z" fill="#a16207"/></svg>''' for ay in (498, 597))
+    arrows = ''.join(f'''<svg class="abs" style="left:{x - 9}px;top:{ay}px" width="8" height="12" viewBox="0 0 8 12"><path d="M1 1l6 5-6 5z" fill="#047857"/></svg>''' for ay in (498, 597))
     return arrows + f'''<div class="abs" style="left:{x + 8}px;top:{y + 6}px;font-family:Georgia,serif;font-style:italic;font-size:12px;color:#374151;white-space:nowrap">
   &nabla;log p(&tau;) + &nabla;log p(c&thinsp;|&thinsp;&tau;)</div>
 <div class="abs" style="left:{x + 8}px;top:{y + h - 22}px;display:flex;gap:8px;font-size:11px;font-weight:700;white-space:nowrap">
@@ -140,9 +142,9 @@ def design_a():
     vids = [tile_video('humanw', hv[2], hv[3], 'A'), ] + [tile_video(n, g[2], g[3], 'A') for n, g in zip(GN, gps)] + \
            [manifold_video(mfv[2], mfv[3])] + \
            [tile_video(n, w, h, 'A') for n, (_, _, w, h) in zip(order, tiles)]
-    sec = [('#fdf0e6', '#9a3412', 'Object motion prior', 'from human video'),
-           ('#f6ecf9', '#7e22ce', 'Grasp prior', 'from sim interaction'),
-           ('#fdf6dd', '#a16207', 'Test-time composition', 'classifier guidance')]
+    sec = [('#fde6d2', '#c2410c', 'Object motion prior', 'from human video'),
+           ('#ece5fb', '#6d28d9', 'Grasp prior', 'from sim interaction'),
+           ('#ddf2e5', '#047857', 'Test-time composition', 'classifier guidance')]
     secs = ''.join(f'''<div class="abs" style="left:{ix}px;top:{y}px;width:{iw}px;height:{h}px;background:{bgc};border-radius:14px">
       <div style="display:flex;align-items:baseline;justify-content:space-between;padding:9px 12px 0">
         <span style="font-size:17px;font-weight:800;color:{fgc}">{t}</span><span style="font-size:13.5px;font-weight:600;color:#6b7280">{sub}</span></div></div>'''
@@ -158,8 +160,8 @@ def design_a():
 <div class="abs" style="left:{mx}px;top:462px;width:132px;height:84px;background:#fff;border-radius:10px;padding:7px 8px;box-sizing:border-box">
   <div style="font-size:12.5px;font-weight:800;color:#374151;margin-bottom:5px">Prior <span style="font-family:Georgia,serif;font-style:italic;font-weight:600">p(&tau;)</span></div>
   <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;font-size:11.5px;font-weight:700">
-    <span style="padding:2px 8px;border-radius:999px;background:#fbe3d0;color:#9a3412">Motion prior</span>
-    <span style="padding:2px 8px;border-radius:999px;background:#eedcf5;color:#7e22ce">+ Grasp prior</span></div>
+    <span style="padding:2px 8px;border-radius:999px;background:#fbd2b0;color:#c2410c">Motion prior</span>
+    <span style="padding:2px 8px;border-radius:999px;background:#ddd1fa;color:#6d28d9">+ Grasp prior</span></div>
 </div>
 <div class="abs" style="left:{mx}px;top:554px;width:132px;height:98px;background:#1f2937;border-radius:10px;padding:7px 8px;box-sizing:border-box;color:#fff">
   <div style="font-size:12.5px;font-weight:800">Robot constraints</div>
@@ -170,8 +172,8 @@ def design_a():
   <div class="hd" style="background:#eef0f4;color:#1f2937">Zero-shot on any robot</div>
 </div>
 ''' + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:#111;border-radius:10px"></div>' for x, y, w, h in [hv] + gps + [mfv] + tiles) + '</body></html>'
-    fg = HEAD + holes([hv], ('#fdf0e6', 0)) + \
-        ''.join(f'<div class="hole" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;box-shadow:0 0 0 5px {c}"></div>' for (x, y, w, h), c in [(hv, '#fdf0e6')] + [(g, '#f6ecf9') for g in gps] + [(mfv, '#fdf6dd')]) + \
+    fg = HEAD + holes([hv], ('#fde6d2', 0)) + \
+        ''.join(f'<div class="hole" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;box-shadow:0 0 0 5px {c}"></div>' for (x, y, w, h), c in [(hv, '#fde6d2')] + [(g, '#ece5fb') for g in gps] + [(mfv, '#ddf2e5')]) + \
         holes(tiles, ('#fff', 6)) + pills(tiles, order) + badge(256, '+') + badge(420, '&darr;') + manifold_labels(mfv) + f'''
 <svg class="abs" style="left:{lx + cw_l + 2}px;top:330px" width="40" height="40" viewBox="0 0 40 40"><path d="M12 6 L28 20 L12 34" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </body></html>'''
