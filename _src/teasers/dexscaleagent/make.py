@@ -5,7 +5,7 @@ usage: python3 make.py <dir with C0*.MP4> <img dir from fig_overview.pdf> <out d
 import os, subprocess, sys
 from PIL import Image
 
-SRC, IMG, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+SRC, IMG, OUT = (os.path.abspath(a) for a in sys.argv[1:4])   # absolute: Chrome needs file:///abs/path
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 L = 10.0                   # loop length, seconds
 W, H = 1120, 700
@@ -45,6 +45,8 @@ def tile_video(name, w, h):
     d = e - s
     cw, ch, cx, cy = crop_for(region, w / h)
     out = f'{OUT}/v_{name}.mp4'
+    if not os.path.exists(f'{SRC}/{f}.MP4') and os.path.exists(out):
+        return out                                # raw video gone: reuse the tile cut last time
     vf = f'crop={cw}:{ch}:{cx}:{cy},scale={w}:{h}:flags=lanczos,setpts=(PTS-STARTPTS)*{L / d:.5f},fps=30'
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(s), '-t', str(d), '-i', f'{SRC}/{f}.MP4', '-vf', vf,
                     '-t', str(L), '-an', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', out], check=True)
@@ -88,7 +90,7 @@ HEAD = '''<!doctype html><html><head><meta charset="utf-8">
 .hd{height:52px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;letter-spacing:-.01em}
 .sec{position:absolute;border-radius:14px}
 .st{display:flex;align-items:baseline;justify-content:space-between;padding:9px 12px 0}
-.st b{font-size:16px;font-weight:800}.st span{font-size:12.5px;font-weight:600;color:#6b7280}
+.st b{font-size:16px;font-weight:800;white-space:nowrap}.st span{white-space:nowrap;font-size:12.5px;font-weight:600;color:#6b7280}
 .kp{width:18px;height:18px;border-radius:50%;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;
     border:2px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
@@ -107,6 +109,10 @@ KP1, KP2, KP4 = '#3b82f6', '#ef4444', '#8b5cf6'     # nozzle, trigger, plant.aim
 def arrow(x, y, c='#9ca3af', w=14):
     return f'<svg class="arr" style="left:{x}px;top:{y}px" width="{w}" height="14" viewBox="0 0 {w} 14"><path d="M1 7H{w - 5}M{w - 8} 2l5 5-5 5" fill="none" stroke="{c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
+# Logos from Simple Icons (CC0): Claude (Anthropic) and OpenAI, the latter standing for Codex
+LOGO_CLAUDE = '<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>'
+LOGO_CODEX = '<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#111827" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>'
+
 def design():
     lx, lw = 30, 524
     rx, rw = 572, 518
@@ -114,26 +120,26 @@ def design():
     mx = ix + 10
 
     # --- section 1: agent decomposes the task
-    s1y, s1h = 92, 146
+    s1y, s1h = 92, 174
     # --- section 2: keypoints -> constraints
-    s2y, s2h = 246, 226
+    s2y, s2h = 274, 198
     # --- section 3: reuse across layouts -> train
     s3y, s3h = 480, 178
 
     # images
     sA, (wA, hA) = crop_img('im-000', (0, 120, 1204, 1100), 158, 'kp_scene')      # scene with keypoints
-    sC, (wC, hC) = crop_img('im-004', (280, 120, 1120, 1060), 136, 'kp_aim')       # solved "aim" stage
+    sC, (wC, hC) = crop_img('im-004', (280, 150, 1120, 1010), 130, 'kp_aim')       # solved "aim" stage
     _, (wG, hG) = crop_img('im-006', (0, 40, 1200, 634), 206, 'layouts')           # many layouts
     _, (wT, hT) = crop_img('im-003', (0, 60, 1120, 1100), 104, 'traj')             # ghosted motion = trajectory
 
-    ay = s2y + 40
+    ay = s2y + 36
     A = (mx, ay)
     kps_scene = [(1, 182, 330, KP1), (2, 196, 455, KP2), (3, 1010, 640, KP4)]
     kpA = ''.join(kp(n, A[0] + (x - 0) * sA, A[1] + (y - 120) * sA, c) for n, x, y, c in kps_scene)
     cx = mx + wA + 20
     C = (mx + 472 - wC, ay)
-    n1 = (C[0] + (540 - 280) * sC, C[1] + (340 - 120) * sC)
-    n4 = (C[0] + (956 - 280) * sC, C[1] + (740 - 120) * sC)
+    n1 = (C[0] + (540 - 280) * sC, C[1] + (340 - 150) * sC)
+    n4 = (C[0] + (956 - 280) * sC, C[1] + (740 - 150) * sC)
     kpC = kp(1, *n1, KP1) + kp(3, *n4, KP4)
     alignC = (f'<svg class="abs" style="left:0;top:0" width="{W}" height="{H}"><defs><marker id="ah" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">'
               f'<path d="M0 0L7 3.5 0 7z" fill="#1f2937"/></marker></defs>'
@@ -158,25 +164,27 @@ def design():
     bg = HEAD.replace('<body>', '<body style="background:#f4f6fa">') + f'''
 <div class="card" style="left:{lx}px;top:30px;width:{lw}px;height:640px">
   <div class="hd" style="background:#dbe8f8;color:#1e3a8a">Agent-built data engine</div></div>
-{sec(s1y, s1h, '#eaf1fd', '#1d4ed8', 'Agent decomposes the task', 'coding agent + library')}
+{sec(s1y, s1h, '#eaf1fd', '#1d4ed8', 'Agentic task development', 'coding agent + library')}
 {sec(s2y, s2h, '#f3edfd', '#6d28d9', 'Keypoints &rarr; constraints', 'on object &amp; scene geometry')}
-{sec(s3y, s3h, '#e8f6ef', '#047857', 'Reuse across layouts &rarr; train', 'solve constraints for trajectories')}
+{sec(s3y, s3h, '#e8f6ef', '#047857', 'Large-scale simulation &amp; generation', 'solve constraints')}
 
 <!-- section 1 -->
-<div class="abs" style="left:{mx}px;top:{s1y + 36}px;width:140px;padding:8px 10px;box-sizing:border-box;background:#fff;border-radius:12px 12px 12px 3px;
+<div class="abs" style="left:{mx}px;top:{s1y + 86}px;width:140px;padding:8px 10px;box-sizing:border-box;background:#fff;border-radius:12px 12px 12px 3px;
      font-size:13px;font-weight:700;line-height:1.35;box-shadow:0 1px 3px rgba(0,0,0,.08)">&ldquo;Spray the plant with the bottle.&rdquo;</div>
-<div class="abs" style="left:{mx}px;top:{s1y + 92}px;font-size:11px;font-weight:600;color:#6b7280">task instruction</div>
-{arrow(mx + 146, s1y + 54)}
-<div class="abs" style="left:{mx + 164}px;top:{s1y + 38}px;width:140px;height:46px;background:#fff;border:2px solid {BLUE};border-radius:12px;box-sizing:border-box;
-     display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#1d4ed8">Coding agent</div>
-<svg class="abs" style="left:{mx + 227}px;top:{s1y + 85}px" width="14" height="14" viewBox="0 0 14 14"><path d="M7 13V2M2 6l5-5 5 5" fill="none" stroke="#9ca3af" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<div class="abs" style="left:{mx + 156}px;top:{s1y + 100}px;width:156px;height:26px;border:1.5px solid #0f766e;border-radius:8px;box-sizing:border-box;background:#fff;
+<div class="abs" style="left:{mx}px;top:{s1y + 144}px;font-size:11px;font-weight:600;color:#6b7280">task instruction</div>
+{arrow(mx + 146, s1y + 104)}
+<div class="abs" style="left:{mx + 164}px;top:{s1y + 80}px;width:140px;height:58px;background:#fff;border:2px solid {BLUE};border-radius:12px;box-sizing:border-box;
+     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+  <div style="font-size:14px;font-weight:800;color:#1d4ed8;line-height:1">Coding agent</div>
+  <div style="display:flex;gap:12px;align-items:center;line-height:0;margin-top:5px">{LOGO_CLAUDE}{LOGO_CODEX}</div></div>
+<div class="abs" style="left:{mx + 156}px;top:{s1y + 36}px;width:156px;height:28px;border:1.5px solid #0f766e;border-radius:8px;box-sizing:border-box;background:#fff;
      display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:700">
   <span style="padding:2px 5px;border-radius:5px;background:#fde7e1;color:#b45309">skills</span>
   <span style="padding:2px 5px;border-radius:5px;background:#fef3c7;color:#a16207">experience</span>
   <span style="padding:2px 5px;border-radius:5px;background:#ede9fe;color:#6d28d9">tools</span></div>
-{arrow(mx + 308, s1y + 54)}
-<div class="abs" style="left:{mx + 324}px;top:{s1y + 34}px;width:148px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+<svg class="abs" style="left:{mx + 228}px;top:{s1y + 66}px" width="12" height="12" viewBox="0 0 14 14"><path d="M7 1v11M2 8l5 5 5-5" fill="none" stroke="#9ca3af" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{arrow(mx + 308, s1y + 104)}
+<div class="abs" style="left:{mx + 324}px;top:{s1y + 80}px;width:148px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
   <span class="chip" style="background:#fff"><span class="n">1</span>grasp</span><span class="chip" style="background:#fff"><span class="n">2</span>lift</span>
   <span class="chip" style="background:#fff"><span class="n">3</span>aim</span><span class="chip" style="background:#fff"><span class="n">4</span>spray</span>
   <span style="grid-column:1/3;font-size:11px;font-weight:600;color:#6b7280;margin-top:1px">stages of a task program</span></div>
@@ -206,7 +214,7 @@ def design():
       <path d="M4 26c0 5.5 11.2 10 25 10s25-4.5 25-10M4 40c0 5.5 11.2 10 25 10s25-4.5 25-10" fill="none"/>
       <ellipse cx="29" cy="12" rx="25" ry="10" fill="#a7f3d0"/></g>
   </svg></div>
-<div class="abs" style="left:{T[0]}px;top:{T[1] + hG + 5}px;width:{wT}px;font-size:11px;font-weight:600;color:#6b7280;text-align:center">trajectory dataset</div>
+<div class="abs" style="left:{T[0]}px;top:{T[1] + hG + 5}px;width:{wT}px;font-size:11px;font-weight:600;color:#6b7280;text-align:center">robot demos</div>
 {arrow(T[0] + wT + 6, G[1] + hG / 2 - 7)}
 <div class="abs" style="left:{P[0]}px;top:{P[1]}px;width:{pw}px;height:{hG}px;background:#fff;border:2px solid {GRN};border-radius:12px;box-sizing:border-box;
      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">

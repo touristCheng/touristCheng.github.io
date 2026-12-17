@@ -5,7 +5,7 @@ usage: python3 make.py <dir with C0*.MP4> <dataset_overview strip png> <fonts di
 import os, subprocess, sys
 from PIL import Image
 
-SRC, STRIP, FONTS, OUT = sys.argv[1:5]
+SRC, STRIP, FONTS, OUT = (os.path.abspath(a) for a in sys.argv[1:5])   # absolute: Chrome needs file:///abs/path
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 L = 10.0
