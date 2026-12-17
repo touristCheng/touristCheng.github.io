@@ -101,13 +101,13 @@ NEWS = [
  ('2026', '<a href="#pub-human2any">Human2Any</a> and <a href="#pub-egoengine">EgoEngine</a> accepted to <b>CoRL 2026</b>.'),
  ('2026', '<a href="#pub-cont">Continual Robot Learning</a> accepted to <b>TMLR</b> with J2C Certification; to be presented at NeurIPS 2026.'),
  ('Jul 2026', 'Human2Any and EgoEngine selected as <b>oral presentations</b> at RSS 2026 workshops.'),
- ('May 2026', 'Started a research internship at <b>Amazon FAR</b>, working on dexterous manipulation.'),
+ ('May 2026', 'Started a research internship at <b>Amazon FAR</b>, working on dexterous manipulation and agentic robotics.'),
  ('Sep 2025', '<a href="#pub-ot-sim2real">Sim-and-real policy co-training</a> accepted to <b>NeurIPS 2025</b>.'),
 ]
 news_html = '\n'.join(f'<li><span class="date">{d}</span><span>{t}</span></li>' for d, t in NEWS)
 
 EXP = [
- ('Amazon (FAR)', 'Research Intern', 'May 2026 – Nov. 2026', 'Dexterous manipulation.'),
+ ('Amazon (FAR)', 'Research Intern', 'May 2026 – Nov. 2026', 'Dexterous manipulation and agentic robotics.'),
  ('NVIDIA (SRL)', 'Research Intern', 'June 2024 – Nov. 2024', 'Large-scale imitation learning with simulation data generation and sim-to-real policy transfer.'),
  ('ByteDance', 'Computer Vision Engineer', 'June 2020 – July 2022', 'Virtual human modeling and 3D perception.'),
  ('SenseTime', 'Research Intern', 'Mar. 2018 – Aug. 2018', 'Large-scale learning for pedestrian attribute recognition.'),

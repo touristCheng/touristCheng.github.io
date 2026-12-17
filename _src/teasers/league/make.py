@@ -108,10 +108,10 @@ body{{width:1120px;height:700px;background:#f4f6fa;font-family:Inter,sans-serif;
 <!-- Task execution -->
 <div class="card" style="left:600px;top:200px;width:490px;height:348px">
   <div class="hd" style="background:{EXEC};color:{EXEC_D}">Task Execution</div>
-  <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:58px 12px 0">
-    <img src="img/im-001.png" style="width:205px;height:170px;object-fit:cover;border-radius:12px">
+  <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:70px 18px 0">
+    <img src="img/im-001.png" style="width:190px;height:158px;object-fit:cover;border-radius:12px">
     <div style="display:flex;align-items:center">{chev}<span style="color:#9ca3af;font-weight:800;font-size:18px">&middot;&middot;&middot;</span>{chev}</div>
-    <img src="img/im-002.png" style="width:205px;height:170px;object-fit:cover;border-radius:12px">
+    <img src="img/im-002.png" style="width:190px;height:158px;object-fit:cover;border-radius:12px">
   </div>
 </div>
 </body></html>'''
