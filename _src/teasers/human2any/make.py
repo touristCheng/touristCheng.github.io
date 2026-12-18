@@ -3,6 +3,8 @@ import os, subprocess, sys
 
 SRC = os.path.abspath(sys.argv[1])
 OUT = os.path.abspath(sys.argv[2])         # output folder
+MF = os.environ.get('H2A_MF', 'inset')       # manifold variant: dots | glyph | inset | label
+MF_FONTS = os.environ.get('H2A_FONTS', '')  # dir with inter_2.ttf / inter_3.ttf, for the label variant
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 L = 8.0                    # loop length, seconds
 W, H = 1120, 700
@@ -111,9 +113,15 @@ def composite(bg, fg, tiles, vids, out):
 # ================= A: human video | 3x3 robot wall
 def manifold_video(w, h):
     out = f'{OUT}/A_manifold.mp4'
-    subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'manifold_anim.py'), out, str(w), str(h)],
+    subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'manifold_anim.py'), out, str(w), str(h), MF, MF_FONTS],
                    check=True, stdout=subprocess.DEVNULL)
     return out
+
+def mark(c):
+    if MF != 'glyph':
+        return '&#9679;'
+    return (f'<svg width="15" height="9" viewBox="0 0 15 9" style="vertical-align:-1px"><path d="M2 7.5Q7.5-2.5 13 7.5" fill="none" '
+            f'stroke="{c}" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="7.5" r="1.6" fill="{c}"/></svg>')
 
 def manifold_labels(r):
     x, y, w, h = r
@@ -121,7 +129,7 @@ def manifold_labels(r):
     return arrows + f'''<div class="abs" style="left:{x + 8}px;top:{y + 6}px;font-family:Georgia,serif;font-style:italic;font-size:12px;color:#374151;white-space:nowrap">
   &nabla;log p(&tau;) + &nabla;log p(c&thinsp;|&thinsp;&tau;)</div>
 <div class="abs" style="left:{x + 8}px;top:{y + h - 22}px;display:flex;gap:8px;font-size:11px;font-weight:700;white-space:nowrap">
-  <span style="color:#15803d">&#9679; feasible</span><span style="color:#dc2626">&#9679; infeasible</span></div>'''
+  <span style="color:#15803d">{mark('#15803d')} feasible</span><span style="color:#dc2626">{mark('#dc2626')} infeasible</span></div>'''
 
 def design_a():
     lx, cw_l = 30, 410
