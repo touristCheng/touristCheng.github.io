@@ -1,6 +1,59 @@
 {
  "all": [
   {
+   "id": "dexscaleagent",
+   "title": "DexScale-Agent: Structured Task Programming for Scalable Dexterous Data Generation",
+   "links": [],
+   "authors": "<b>Shuo Cheng</b>, Yangcen Liu*, Suning Huang*, Sunshine Jiang, Hongyi Chen, Jitendra Malik, Danfei Xu, Lujie Yang, Haozhi Qi",
+   "venues": [
+    [
+     "In Submission",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "ethogram",
+   "title": "Ethogram: Behavioral Diversity as a Scaling Axis for Synthetic Dexterous Pre-Training",
+   "links": [],
+   "authors": "Suning Huang*, <b>Shuo Cheng</b>*, Francois Robert Hogan, Danfei Xu, Mac Schwager, Jeannette Bohg, Haozhi Qi",
+   "venues": [
+    [
+     "In Submission",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "invar",
+   "title": "INVAR: Randomization-Invariant Visual Representations for Zero-Shot Sim-to-Real",
+   "links": [
+    [
+     "project",
+     "https://xinyunsunshine.github.io/INVAR/"
+    ]
+   ],
+   "authors": "Sunshine Jiang, <b>Shuo Cheng</b>, Francois Robert Hogan, Matthew Chang, Tingfan Wu, Jitendra Malik, Karen Liu, Nur Muhammad Mahi Shafiullah, Akash Sharma",
+   "venues": [
+    [
+     "ICLR 2027",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "dreamrehearse",
+   "title": "DreamRehearse: Video World Models Turn Arbitrary Sources of Action into Robot Demonstrations",
+   "links": [],
+   "authors": "Hongyi Chen, Liquan Wang, <b>Shuo Cheng</b>, Qiyang Yan, Jeffrey Ichnowski, Zackory Erickson, Homanga Bharadhwaj, Nur Muhammad Mahi Shafiullah",
+   "venues": [
+    [
+     "In Submission",
+     null
+    ]
+   ]
+  },
+  {
    "id": "human2any",
    "title": "Human2Any: Human-to-Robot Transfer via Constraint-Aware Compositional Planning",
    "links": [
@@ -135,30 +188,6 @@
    ]
   },
   {
-   "id": "dexscaleagent",
-   "title": "DexScale-Agent: Structured Task Programming for Scalable Dexterous Data Generation",
-   "links": [],
-   "authors": "<b>Shuo Cheng</b>, Yangcen Liu*, Suning Huang*, Sunshine Jiang, Hongyi Chen, Jitendra Malik, Danfei Xu, Lujie Yang, Haozhi Qi",
-   "venues": [
-    [
-     "In Submission",
-     null
-    ]
-   ]
-  },
-  {
-   "id": "ethogram",
-   "title": "Ethogram: Behavioral Diversity as a Scaling Axis for Synthetic Dexterous Pre-Training",
-   "links": [],
-   "authors": "Suning Huang*, <b>Shuo Cheng</b>*, Francois Robert Hogan, Danfei Xu, Mac Schwager, Jeannette Bohg, Haozhi Qi",
-   "venues": [
-    [
-     "In Submission",
-     null
-    ]
-   ]
-  },
-  {
    "id": "lilovla",
    "title": "LiLo-VLA: Compositional Long-Horizon Manipulation via Linked Object-Centric Policies",
    "links": [
@@ -200,35 +229,6 @@
    "title": "Learning to See While Learning to Act: Diffusion Models for Active Perception in Robot Imitation",
    "links": [],
    "authors": "Kuancheng Wang, Vaibhav Saxena, <b>Shuo Cheng</b>, Yotto koga, Danfei Xu",
-   "venues": [
-    [
-     "In Submission",
-     null
-    ]
-   ]
-  },
-  {
-   "id": "invar",
-   "title": "INVAR: Randomization-Invariant Visual Representations for Zero-Shot Sim-to-Real",
-   "links": [
-    [
-     "project",
-     "https://xinyunsunshine.github.io/INVAR/"
-    ]
-   ],
-   "authors": "Sunshine Jiang, <b>Shuo Cheng</b>, Francois Robert Hogan, Matthew Chang, Tingfan Wu, Jitendra Malik, Karen Liu, Nur Muhammad Mahi Shafiullah, Akash Sharma",
-   "venues": [
-    [
-     "ICLR 2027",
-     null
-    ]
-   ]
-  },
-  {
-   "id": "dreamrehearse",
-   "title": "DreamRehearse: Video World Models Turn Arbitrary Sources of Action into Robot Demonstrations",
-   "links": [],
-   "authors": "Hongyi Chen, Liquan Wang, <b>Shuo Cheng</b>, Qiyang Yan, Jeffrey Ichnowski, Zackory Erickson, Homanga Bharadhwaj, Nur Muhammad Mahi Shafiullah",
    "venues": [
     [
      "In Submission",
@@ -533,17 +533,17 @@
   }
  ],
  "selected": [
+  "dexscaleagent",
+  "ethogram",
+  "invar",
+  "dreamrehearse",
   "human2any",
   "egoengine",
   "league",
   "nod",
   "ot-sim2real",
   "cont",
-  "dexscaleagent",
-  "ethogram",
   "lilovla",
-  "invar",
-  "dreamrehearse",
   "ucsnet",
   "vidcap",
   "regrasp",
