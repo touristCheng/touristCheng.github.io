@@ -138,7 +138,7 @@
    "id": "dexscaleagent",
    "title": "DexScale-Agent: Structured Task Programming for Scalable Dexterous Data Generation",
    "links": [],
-   "authors": "<b>Shuo Cheng</b>, Yangcen Liu, Suning Huang, Sunshine Jiang, Hongyi Chen, Jitendra Malik, Danfei Xu, Lujie Yang, Haozhi Qi",
+   "authors": "<b>Shuo Cheng</b>, Yangcen Liu*, Suning Huang*, Sunshine Jiang, Hongyi Chen, Jitendra Malik, Danfei Xu, Lujie Yang, Haozhi Qi",
    "venues": [
     [
      "In Submission",
@@ -150,7 +150,7 @@
    "id": "ethogram",
    "title": "Ethogram: Behavioral Diversity as a Scaling Axis for Synthetic Dexterous Pre-Training",
    "links": [],
-   "authors": "<b>Shuo Cheng</b>*, Suning Huang*, Francois Robert Hogan, Danfei Xu, Mac Schwager, Jeannette Bohg, Haozhi Qi",
+   "authors": "Suning Huang*, <b>Shuo Cheng</b>*, Francois Robert Hogan, Danfei Xu, Mac Schwager, Jeannette Bohg, Haozhi Qi",
    "venues": [
     [
      "In Submission",
