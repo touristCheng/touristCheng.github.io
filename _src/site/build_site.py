@@ -157,7 +157,7 @@ page = f'''<!doctype html>
 <section class="bio">
   <p>I am a fifth-year Ph.D. student at <a href="https://www.gatech.edu/">Georgia Tech</a>, advised by Prof. <a href="https://faculty.cc.gatech.edu/~danfei/">Danfei Xu</a>. My research is in robot learning: I build <b>data engines for robot foundation models</b> that generate and curate training data from simulation, human videos, and world models, and I study <b>structured representations</b> that let robots compose skills for long-horizon tasks.</p>
   <p>Previously, I interned at Amazon FAR and NVIDIA SRL, and worked as a computer vision engineer at ByteDance. Before Georgia Tech, I was fortunate to work with Prof. Hao Su, Prof. Ravi Ramamoorthi, Prof. Lin Shao, and Prof. Bingbing Ni.</p>
-  <ul class="tags" aria-label="Research keywords"><li>Robot Learning</li><li>Robot Data Engines</li><li>Sim-to-Real</li><li>Learning from Human Videos</li><li>Task &amp; Motion Planning</li></ul>
+  <ul class="tags" aria-label="Research keywords"><li>Robot Learning</li><li>Dexterous Manipulation</li><li>Robot Data Engines</li><li>Sim-to-Real</li><li>Learning from Human Videos</li><li>Task &amp; Motion Planning</li></ul>
 </section>
 
 <section id="research">
