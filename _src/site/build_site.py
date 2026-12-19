@@ -75,19 +75,18 @@ all_html = '\n'.join(pub_html(p, False) for p in allp)
 DIRECTIONS = [
     ('data', 'Robot Data Engines',
      'Generating and curating training data for robot foundation models (VLA, WAM) from simulation, human videos, '
-     'and video world models.',
+     'video world models, and agentic pipelines.',
      ['dexscaleagent', 'ethogram', 'egoengine', 'dreamrehearse', 'ot-sim2real', 'invar']),
     ('dexterity', 'Dexterous Manipulation',
-     'Learning and deploying real-world multi-fingered manipulation policies using data from simulation agents, '
-     'retargeted human videos, and video models.',
+     'Training and deploying multi-fingered manipulation policies on real hardware from heterogeneous data sources.',
      ['dexscaleagent', 'ethogram', 'egoengine', 'invar', 'dreamrehearse']),
     ('human', 'Learning from Human Data',
-     'Turning egocentric human videos into robot demonstrations, and transferring human skills to robots '
-     'with different bodies.',
+     'Leveraging egocentric human videos via retargeting, pretraining, co-training, and composable motion priors '
+     'to transfer skills across diverse robot embodiments.',
      ['egoengine', 'egomimic', 'human2any']),
     ('composition', 'Compositional Generalization',
-     'Spatially and temporally structured skill representations, and learning paradigms that let these skills '
-     'recombine to solve new long-horizon tasks.',
+     'Designing spatiotemporally structured skill representations and compositional learning paradigms to generalize '
+     'across novel long-horizon tasks.',
      ['league', 'nod', 'human2any', 'lilovla', 'cont']),
 ]
 ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{}"/></svg>'
