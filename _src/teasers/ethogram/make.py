@@ -1,12 +1,12 @@
 """Ethogram teaser: behavior tree that keeps branches balanced | real-world zero-shot deployment.
 
-usage: python3 make.py <site repo>/assets/directions <dataset_overview strip png> <fonts dir> <out dir>
-(the real-world tiles reuse the Research Experience data-card clips, made by ../directions/make.py)
+usage: python3 make.py <site repo>/assets/directions <multiview_work dir (out1000/, out1000b/ renders)> <fonts dir> <out dir>
+(the real-world tiles reuse the Research Experience data-card clips, made by ../directions/make.py; the dataset grid
+plays one simulated Ethogram trajectory per predicate, <multiview_work>/<render set>/<variant>/auto.mp4)
 """
 import os, subprocess, sys
-from PIL import Image
 
-SRC, STRIP, FONTS, OUT = (os.path.abspath(a) for a in sys.argv[1:5])   # absolute: Chrome needs file:///abs/path
+SRC, SIM, FONTS, OUT = (os.path.abspath(a) for a in sys.argv[1:5])   # absolute: Chrome needs file:///abs/path
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 L = 10.0
@@ -23,6 +23,13 @@ CLIPS = {
 ORDER = ['knife', 'whisk', 'kettle', 'sweep']
 REPEAT = {'knife': 2, 'whisk': 2, 'kettle': 2, 'sweep': 2}   # ~5 s clips: twice per 10 s loop, near their own speed
 PRED = ['place', 'pour', 'insert', 'press', 'push', 'pull', 'cut', 'stir', 'strike', 'sweep']
+SIMCLIP = {   # predicate: render set/variant (whole trajectory, sped up to the loop)
+    'place': 'out1000/place-into_receptacle-t145-v06', 'pour': 'out1000/pour-around_obstacle-t74-v02',
+    'insert': 'out1000/insert-into_remaining_space-t53-v02', 'press': 'out1000/press-mash_contents-t36-v938',
+    'push': 'out1000/push-loaded_carrier-t51-v08', 'pull': 'out1000/pull-lever_up-t06-v08', 'cut': 'out1000/cut-score_face-t09-v02',
+    'stir': 'out1000/stir-loop_stir-t27-v03', 'strike': 'out1000b/strike-elevated_target-t15-v1239', 'sweep': 'out1000/sweep-clear_off_board-t16-v10',
+}
+SIMCROP = {'strike': (222, 0, 682, 480)}   # x,y,w,h in source pixels (default: centred, full height); out1000b's camera is higher and wider: keep the top
 PCOL = ['#e07a72', '#e9a23b', '#9bbf3d', '#4fae6e', '#3fae9f', '#5b84d6', '#5b84d6', '#9b6fd3', '#c27bb8', '#dd6fa0']
 
 def crop_for(region, aspect):
@@ -48,11 +55,18 @@ def tree_video(w, h):
     subprocess.run([sys.executable, '-I', os.path.join(HERE, 'tree_anim.py'), out, str(w), str(h), FONTS], check=True, stdout=subprocess.DEVNULL)
     return out
 
-def thumbs():
-    im = Image.open(STRIP).convert('RGB')
-    pw = im.width / 10
-    for i in range(10):
-        im.crop((round(i * pw) + 3, 0, round((i + 1) * pw) - 3, im.height)).resize((300, 247), Image.Resampling.LANCZOS).save(f'{OUT}/t{i}.png')
+def sim_video(pred, w, h):
+    src = f'{SIM}/{SIMCLIP[pred]}/auto.mp4'
+    d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src],
+                             capture_output=True, text=True, check=True).stdout)
+    sw, sh = 960, 544
+    cw = min(sw, round(sh * w / h)) // 2 * 2
+    x, y, cw, ch = SIMCROP.get(pred, ((sw - cw) // 2, 0, cw, sh))
+    out = f'{OUT}/s_{pred}.mp4'
+    vf = f'crop={cw}:{ch}:{x}:{y},scale={w}:{h}:flags=lanczos,setpts=(PTS-STARTPTS)*{L / d:.5f},fps=30'
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', src, '-vf', vf, '-t', str(L), '-an', '-c:v', 'libx264',
+                    '-crf', '16', '-pix_fmt', 'yuv420p', out], check=True)
+    return out
 
 def shot(html, png, transparent):
     path = png.replace('.png', '.html')
@@ -90,13 +104,14 @@ def design():
     rx, rw = 650, 440
     tree = (lx + 14, 88, 572, 316)
 
-    # thumbnails
-    thumbs()
-    ty, tg = 432, 6
-    tw_, th_ = (572 - 4 * tg) / 5, 75
-    th_html = ''.join(f'<div class="th" style="left:{lx + 14 + (i % 5) * (tw_ + tg):.1f}px;top:{ty + (i // 5) * (th_ + tg)}px;width:{tw_:.1f}px;height:{th_}px">'
-                      f'<img src="t{i}.png" style="object-position:50% 30%"><span class="tl" style="left:4px;top:4px;background:{PCOL[i]}">{p}</span></div>'
-                      for i, p in enumerate(PRED))
+    # dataset grid: one simulated trajectory per predicate
+    ty, tg, rg = 432, 7, 6
+    tw_, th_ = 108, 76
+    tx0 = lx + 14 + (572 - 5 * tw_ - 4 * tg) // 2
+    grid = [(tx0 + (i % 5) * (tw_ + tg), ty + (i // 5) * (th_ + rg), tw_, th_) for i in range(10)]
+    th_html = ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;border-radius:7px;box-shadow:0 0 0 4px #fff"></div>'
+                      f'<span class="tl" style="left:{x + 4}px;top:{y + 4}px;background:{PCOL[i]}">{p}</span>'
+                      for i, ((x, y, w, h), p) in enumerate(zip(grid, PRED)))
 
     # right tiles: two on top, one wide below
     pad, gap, top = 14, 8, 30 + 52 + 22
@@ -110,13 +125,12 @@ def design():
 <div class="abs" style="left:{lx + 14}px;top:{ty - 24}px;width:572px;display:flex;justify-content:space-between;align-items:baseline">
   <span style="font-size:14px;font-weight:800;color:#111827">Ethogram-100K</span>
   <span style="font-size:12px;font-weight:600;color:#6b7280">32,060 behavior configs &middot; 99,977 agent-generated trajectories</span></div>
-{th_html}
 <div class="box" style="left:{lx + 14}px;top:600px;width:270px;height:56px;background:#e8f6ef;gap:10px">
   <div style="font-size:26px;font-weight:800;color:#047857;line-height:1">6.1&times;</div>
   <div style="font-size:12px;font-weight:600;color:#065f46;line-height:1.3">more behavior configs<br>than an unguided agent</div></div>
 <svg class="abs" style="left:{lx + 292}px;top:620px" width="16" height="16" viewBox="0 0 16 16"><path d="M2 8h10M8 3l5 5-5 5" fill="none" stroke="#9ca3af" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <div class="box" style="left:{lx + 316}px;top:600px;width:270px;height:56px;background:#eef2ff;gap:10px">
-  <div style="font-size:13px;font-weight:800;color:#3730a3;line-height:1.25">Train<br>dexterous models</div>
+  <div style="font-size:13px;font-weight:800;color:#3730a3;line-height:1.25">Train dexterous<br>foundation models</div>
   <div style="display:flex;gap:8px">
     <span style="padding:4px 12px;border-radius:999px;background:#fff;border:1.5px solid #6366f1;font-size:13px;font-weight:800;color:#3730a3">WAM</span>
     <span style="padding:4px 12px;border-radius:999px;background:#fff;border:1.5px solid #6366f1;font-size:13px;font-weight:800;color:#3730a3">VLA</span></div></div>
@@ -124,16 +138,17 @@ def design():
 <div class="card" style="left:{rx}px;top:30px;width:{rw}px;height:640px">
   <div class="hd" style="background:#eef0f4;color:#1f2937">Real world, zero-shot</div>
   <div style="text-align:center;font-size:12.5px;font-weight:600;color:#6b7280;margin-top:3px">29-DoF arm&ndash;hand &middot; trained only on Ethogram data</div></div>
-''' + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:#111;border-radius:10px"></div>' for x, y, w, h in tiles) + '</body></html>'
+''' + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:#111;border-radius:10px"></div>' for x, y, w, h in tiles + grid) + '</body></html>'
 
     fg = HEAD + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;border-radius:10px;box-shadow:0 0 0 6px #fff"></div>' for x, y, w, h in tiles) + \
-        ''.join(f'<div class="pill" style="left:{x + 8}px;top:{y + 8}px">{CLIPS[n][4]}</div>' for (x, y, w, h), n in zip(tiles, ORDER)) + f'''
+        ''.join(f'<div class="pill" style="left:{x + 8}px;top:{y + 8}px">{CLIPS[n][4]}</div>' for (x, y, w, h), n in zip(tiles, ORDER)) + th_html + f'''
 <svg class="abs" style="left:{lx + lw - 6}px;top:330px" width="30" height="40" viewBox="0 0 30 40"><path d="M8 6 L22 20 L8 34" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </body></html>'''
     shot(bg, f'{OUT}/bg.png', False)
     shot(fg, f'{OUT}/fg.png', True)
-    vids = [tree_video(tree[2], tree[3])] + [tile_video(n, w, h) for n, (_, _, w, h) in zip(ORDER, tiles)]
-    composite(f'{OUT}/bg.png', f'{OUT}/fg.png', [tree] + tiles, vids, f'{OUT}/teaser.mp4')
+    vids = [tree_video(tree[2], tree[3])] + [tile_video(n, w, h) for n, (_, _, w, h) in zip(ORDER, tiles)] + \
+           [sim_video(p, w, h) for p, (_, _, w, h) in zip(PRED, grid)]
+    composite(f'{OUT}/bg.png', f'{OUT}/fg.png', [tree] + tiles + grid, vids, f'{OUT}/teaser.mp4')
 
 design()
 print('wrote', f'{OUT}/teaser.mp4')
