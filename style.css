@@ -79,7 +79,7 @@ h1 { font-size: 40px; line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
 .directions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .direction { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .direction-media { position: relative; }
-.direction video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--bg-soft); }
+.direction video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--bg-soft); }
 .clip-nav {
   position: absolute; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; padding: 0;
   display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; cursor: pointer;
