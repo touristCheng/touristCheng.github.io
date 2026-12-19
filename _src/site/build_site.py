@@ -91,56 +91,50 @@ DIRECTIONS = [
 ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{}"/></svg>'
 
 def card_media(name):
-    """The card's clips as slides shown one at a time (the script below advances them), arrows when there are several.
-    A <n>-human / <n>-robot pair is one slide: the robot clip under the human one, which shows left of a moving cut."""
-    slides = {}
+    """The card's clips played in turn in one video (the script below swaps the source), arrows when there are several.
+    A <n>-human / <n>-robot pair plays the robot clip under the human one, which shows left of a moving cut."""
+    clips = {}
     for f in glob.glob(f'{SITE}/assets/directions/{name}-*.mp4'):
         n, side = re.fullmatch(rf'{name}-(\d+)(?:-(human|robot))?\.mp4', os.path.basename(f)).groups()
-        slides.setdefault(int(n), {})[side] = versioned(os.path.relpath(f, SITE))
-    out = []
-    for k, n in enumerate(sorted(slides)):
-        first, clip = k == 0, slides[n]
-        on = ' on' if first else ''
-        load = 'autoplay' if first else 'preload="none"'
-        video = lambda src, cls: f'<video class="{cls}" src="{src}" {load} muted playsinline aria-hidden="true"></video>'
-        if None in clip:
-            out.append(video(clip[None], f'slide{on}'))
-        else:
-            out.append(f'<div class="slide compare{on}">{video(clip["robot"], "robot")}{video(clip["human"], "human")}'
-                       f'<span class="cut"></span></div>')
-    if len(slides) > 1:
+        clips.setdefault(int(n), {})[side] = versioned(os.path.relpath(f, SITE))
+    clips = [[c[None]] if None in c else [c['robot'], c['human']] for _, c in sorted(clips.items())]
+    first = clips[0]
+    human = f' src="{first[1]}" autoplay' if len(first) > 1 else ''
+    out = [f'<video class="robot" src="{first[0]}" autoplay muted playsinline aria-hidden="true"></video>',
+           f'<video class="human"{human} muted playsinline aria-hidden="true"></video><span class="cut"></span>']
+    if len(clips) > 1:
         out.append(f'<button class="clip-nav prev" type="button" aria-label="Previous clip">{ARROW.format("M15 5l-7 7 7 7")}</button>'
                    f'<button class="clip-nav next" type="button" aria-label="Next clip">{ARROW.format("M9 5l7 7-7 7")}</button>')
-    return f'<div class="direction-media">{"".join(out)}</div>'
+    pair = ' compare' if len(first) > 1 else ''
+    return f'<div class="direction-media{pair}" data-clips=\'{json.dumps(clips)}\'>{"".join(out)}</div>'
 
 CLIP_JS = """<script>
-const cards = [...document.querySelectorAll('.direction-media')].map(m => {
-  const slides = [...m.querySelectorAll('.slide')], vids = s => s.matches('video') ? [s] : [...s.querySelectorAll('video')];
-  let i = 0;
+document.querySelectorAll('.direction-media').forEach(m => {
+  const clips = JSON.parse(m.dataset.clips), [robot, human] = m.querySelectorAll('video');
+  let i = 0, held = false;
+  const play = v => v.play().catch(() => {});  // a newer source interrupting a pending play is expected
   const show = k => {
-    vids(slides[i]).forEach(v => v.pause());
-    slides[i].classList.remove('on');
-    i = (k + slides.length) % slides.length;
-    slides[i].classList.add('on');
-    vids(slides[i]).forEach(v => { v.currentTime = 0; v.play(); });
+    i = (k + clips.length) % clips.length;
+    const [r, h] = clips[i];
+    m.classList.toggle('compare', !!h);
+    robot.src = r; play(robot);
+    if (h) { human.src = h; play(human); } else { human.pause(); human.removeAttribute('src'); }
   };
-  slides.forEach(s => vids(s)[0].addEventListener('ended', () => show(i + 1)));
+  robot.addEventListener('ended', () => show(i + 1));
   m.querySelector('.prev')?.addEventListener('click', () => show(i - 1));
   m.querySelector('.next')?.addEventListener('click', () => show(i + 1));
   // browsers pause muted video in background tabs: on return, go on from where the card stopped
-  return () => { const v = vids(slides[i])[0]; v.ended ? show(i + 1) : vids(slides[i]).forEach(x => x.play()); };
-});
-document.addEventListener('visibilitychange', () => { if (!document.hidden) cards.forEach(resume => resume()); });
-document.querySelectorAll('.compare').forEach(c => {
-  let held = false;
-  const cut = p => c.style.setProperty('--cut', p + '%');
-  c.addEventListener('pointermove', e => {
-    held = true;
-    const r = c.getBoundingClientRect();
-    cut(Math.min(100, Math.max(0, 100 * (e.clientX - r.left) / r.width)));
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) robot.ended ? show(i + 1) : (play(robot), clips[i][1] && play(human));
   });
-  c.addEventListener('pointerleave', () => { held = false; });
-  const sweep = t => { if (!held) cut(50 + 40 * Math.sin(t / 1300)); requestAnimationFrame(sweep); };
+  const cut = p => m.style.setProperty('--cut', p + '%');
+  m.addEventListener('pointermove', e => {
+    held = !e.target.closest('button');
+    const r = m.getBoundingClientRect();
+    if (held) cut(Math.min(100, Math.max(0, 100 * (e.clientX - r.left) / r.width)));
+  });
+  m.addEventListener('pointerleave', () => { held = false; });
+  const sweep = t => { if (!held && clips[i][1]) cut(50 + 40 * Math.sin(t / 1300)); requestAnimationFrame(sweep); };
   requestAnimationFrame(sweep);
 });
 </script>"""
