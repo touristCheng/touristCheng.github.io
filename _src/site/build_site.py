@@ -1,8 +1,7 @@
-import hashlib, json, os, re, sys, html
+import glob, hashlib, json, os, re, sys, html
 
 SITE = sys.argv[1]
 D = json.load(open(sys.argv[2]))
-topics_tex = open(sys.argv[3]).read()
 
 BY_ID = {p['id']: p for p in D['all']}
 # Extra links not yet in the CV (from the lab website data)
@@ -22,12 +21,14 @@ SHORT = {
     'reid': 'Pose-Transfer Re-ID', 'vidpred': 'Video Prediction',
 }
 
+def versioned(rel):
+    # content hash as a query string, so browsers drop cached copies when the file changes
+    return f'{rel}?v={hashlib.sha1(open(f"{SITE}/{rel}", "rb").read()).hexdigest()[:8]}'
+
 def teaser(pid):
     for ext in ('mp4', 'svg', 'jpg'):
         if os.path.exists(f'{SITE}/assets/teasers/{pid}.{ext}'):
-            path = f'{SITE}/assets/teasers/{pid}.{ext}'
-            # content hash as a query string, so browsers drop cached copies when a teaser changes
-            src = f'assets/teasers/{pid}.{ext}?v={hashlib.sha1(open(path, "rb").read()).hexdigest()[:8]}'
+            src = versioned(f'assets/teasers/{pid}.{ext}')
             if ext == 'mp4':
                 return f'<video class="teaser" src="{src}" autoplay muted loop playsinline aria-hidden="true"></video>'
             return f'<img class="teaser" src="{src}" alt="" loading="lazy">'
@@ -67,17 +68,58 @@ allp = sorted(D['all'], key=lambda p: -year(p))  # stable: keeps CV order within
 sel_html = '\n'.join(pub_html(p, True) for p in selected)
 all_html = '\n'.join(pub_html(p, False) for p in allp)
 
-# Research topics from the CV
-topics = []
-for m in re.finditer(r'\\cventry\s*\{[^}]*\}[^\n]*\n\s*\{([^}]*)\}[^\n]*\n\s*\{[^}]*\}[^\n]*\n\s*\{([^}]*)\}.*?\\begin\{cvparagraph\}\s*(.*?)\s*\\end\{cvparagraph\}', topics_tex, re.S):
-    title, years, text = m.groups()
-    text = re.sub(r'\s+', ' ', text)
-    text = re.sub(r'~?\\pubref\{pub:([^}]*)\}', lambda r: f' <a class="chip" href="#pub-{r.group(1)}">{html.escape(SHORT[r.group(1)])}</a>', text)
-    topics.append((title, years.replace(' - ', '–'), text))
-topics_html = '\n'.join(f'''<div class="topic">
-  <div class="topic-head"><h3>{t}</h3></div>
-  <p>{x}</p>
-</div>''' for t, y, x in topics)
+# Research experience: (real-robot clips assets/directions/<name>-<n>.mp4, made by _src/teasers/directions/make.py,
+# title, one sentence, selected publications shown as chips)
+DIRECTIONS = [
+    ('data', 'Robot Data Engines',
+     'Generating and curating training data for robot foundation models (VLA, WAM) from simulation, human videos, '
+     'and video world models.',
+     ['dexscaleagent', 'ethogram', 'egoengine', 'dreamrehearse', 'ot-sim2real', 'invar']),
+    ('dexterity', 'Dexterous Manipulation',
+     'Learning and deploying real-world multi-fingered manipulation policies using data from simulation agents, '
+     'retargeted human videos, and video models.',
+     ['dexscaleagent', 'ethogram', 'egoengine', 'invar', 'dreamrehearse']),
+    ('human', 'Learning from Human Data',
+     'Turning egocentric human videos into robot demonstrations, and transferring human skills to robots '
+     'with different bodies.',
+     ['egoengine', 'egomimic', 'human2any']),
+    ('composition', 'Compositional Generalization',
+     'Spatially and temporally structured skill representations, and learning paradigms that let these skills '
+     'recombine to solve new long-horizon tasks.',
+     ['league', 'nod', 'human2any', 'lilovla', 'cont']),
+]
+ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{}"/></svg>'
+
+def card_media(name):
+    """One video showing the card's clips in turn (the script below advances it), with arrows when there are several."""
+    files = sorted(glob.glob(f'{SITE}/assets/directions/{name}-*.mp4'), key=lambda f: int(f[:-4].rsplit('-', 1)[1]))
+    clips = [versioned(os.path.relpath(f, SITE)) for f in files]
+    if len(clips) == 1:
+        return f'<div class="direction-media"><video src="{clips[0]}" autoplay muted loop playsinline aria-hidden="true"></video></div>'
+    return (f'<div class="direction-media" data-clips="{" ".join(clips)}">'
+            f'<video src="{clips[0]}" autoplay muted playsinline aria-hidden="true"></video>'
+            f'<button class="clip-nav prev" type="button" aria-label="Previous clip">{ARROW.format("M15 5l-7 7 7 7")}</button>'
+            f'<button class="clip-nav next" type="button" aria-label="Next clip">{ARROW.format("M9 5l7 7-7 7")}</button></div>')
+
+CLIP_JS = """<script>
+document.querySelectorAll('.direction-media[data-clips]').forEach(m => {
+  const clips = m.dataset.clips.split(' '), v = m.querySelector('video');
+  let i = 0;
+  const show = k => { i = (k + clips.length) % clips.length; v.src = clips[i]; v.play(); };
+  v.addEventListener('ended', () => show(i + 1));
+  m.querySelector('.prev').addEventListener('click', () => show(i - 1));
+  m.querySelector('.next').addEventListener('click', () => show(i + 1));
+});
+</script>"""
+
+directions_html = '\n'.join(f'''<article class="direction">
+  {card_media(video)}
+  <div class="direction-body">
+    <h3>{title}</h3>
+    <p>{html.escape(text)}</p>
+    <div class="direction-pubs">{''.join(f'<a class="chip" href="#pub-{p}">{html.escape(SHORT[p])}</a>' for p in pubs)}</div>
+  </div>
+</article>''' for video, title, text, pubs in DIRECTIONS)
 
 ICON = {
  'mail': '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>',
@@ -161,8 +203,10 @@ page = f'''<!doctype html>
 </section>
 
 <section id="research">
-  <h2>Research</h2>
-{topics_html}
+  <h2>Research Experience</h2>
+  <div class="directions">
+{directions_html}
+  </div>
 </section>
 
 <section id="publications">
@@ -192,9 +236,9 @@ page = f'''<!doctype html>
 </main>
 
 <footer class="wrap footer muted small">© 2026 Shuo Cheng · Last updated Dec 2026</footer>
-
+{CLIP_JS}
 </body>
 </html>
 '''
 open(f'{SITE}/index.html', 'w').write(page)
-print('selected', len(selected), 'all', len(allp), 'topics', len(topics))
+print('selected', len(selected), 'all', len(allp), 'directions', len(DIRECTIONS))

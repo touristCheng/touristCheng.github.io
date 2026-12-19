@@ -9,15 +9,14 @@ Folders starting with `_` are not published by GitHub Pages, so nothing here is 
 | File | What it holds |
 |---|---|
 | `pubs.json` | All publications (title, authors, venue, awards, links) and the list of selected ones |
-| `topics.tex` | Research topics shown in the Research section |
-| `build_site.py` | Bio, experience, education, service, socials, and the page template |
+| `build_site.py` | Bio, research directions, experience, education, service, socials, and the page template |
 | `parse_pubs.py` | One-time helper that produced `pubs.json` from the CV's `publications.tex` (`pubs_main.tex`, `pubs_sel.tex`). `pubs.json` has been edited by hand since, so do not rerun it over the top |
 | `google-site-notice.html` | The "no longer updated" notice embedded on the old Google Site |
 
 Rebuild, from the repo root:
 
 ```sh
-python3 _src/site/build_site.py . _src/site/pubs.json _src/site/topics.tex
+python3 _src/site/build_site.py . _src/site/pubs.json
 ```
 
 Styling lives in `style.css` at the repo root.
@@ -47,6 +46,7 @@ Each `teaser.html` is laid out at 1120×700 (16:10).
 | `human2any/` | `human2any.mp4` | `python3 make.py <story.mp4> out` |
 | `dexscaleagent/` | `dexscaleagent.mp4` | `python3 make.py <dir with C0*.MP4> img out` (the 7 raw deployment videos, 3 GB, are not in the repo; `img/` is from `fig_overview.pdf`) |
 | `ethogram/` | `ethogram.mp4` | `python3 make.py <dir with C0190/C0202/C0206/C0207.MP4> img/overview_strip.png <dir with Inter TTFs: inter_1..4.ttf = Medium, SemiBold, Bold, ExtraBold> out`; `tree_anim.py` draws the growing tree (raw videos not in the repo; the strip is the image inside `dataset_overview.pdf`) |
+| `directions/` | `assets/directions/<card>-<n>.mp4` | `FFMPEG=<ffmpeg> python3 make.py <repo root> <DexScale project page assets/video>`: the Research Experience cards' real-robot clips (the page plays a card's clips in turn, arrows step through them), cut from the teasers here and the DexScale page videos (`real/`, `vla/`, not in the repo); clip times, crops and speed-ups are in its `CARDS` table |
 
 `human2any/make.py` cuts its tiles from the project's `story.mp4` (not in the repo, 30 MB);
 clip times and crop regions are in its `CLIPS` table. It writes into `out/`, which must sit next to `pdf/`.

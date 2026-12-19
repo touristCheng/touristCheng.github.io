@@ -8,7 +8,7 @@ A static site (`index.html`, `style.css`, `assets/`) served by GitHub Pages from
 which GitHub Pages does not publish. Edit the inputs there and rebuild:
 
 ```sh
-python3 _src/site/build_site.py . _src/site/pubs.json _src/site/topics.tex
+python3 _src/site/build_site.py . _src/site/pubs.json
 ```
 
 ## CV
