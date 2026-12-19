@@ -5,6 +5,8 @@ usage: python3 make.py <download dir> <out dir>
 clips are fetched from the project page (https://hychen-naza.github.io/vwm/) into <download dir> on first use
 """
 import os, subprocess, sys, urllib.request
+import numpy as np
+from PIL import Image, ImageChops, ImageEnhance, ImageFilter
 
 DL, OUT = (os.path.abspath(a) for a in sys.argv[1:3])   # absolute: Chrome needs file:///abs/path
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
@@ -26,11 +28,38 @@ CLIPS = {
     'real3':  ('realworld/ood_vision_ours_1.mp4', 0, 22.0),
 }
 
+SKEL_BOX = (76, 0, 330, 188)   # x, y, w, h in the 448x256 skeleton render: the arm's whole sweep at the tile's 1.75 aspect
+
 def local(path):
     f = f'{DL}/{os.path.basename(path)}'
     if not os.path.exists(f):
         urllib.request.urlretrieve(f'{BASE}/{path}', f)
     return f
+
+def bold_skeleton(src):
+    """The skeleton renders are 1-px lines on black, invisible at tile size: redraw each frame at 2x with the lines
+    dilated, brightened and given a soft glow, zoomed to the region the arm and hand sweep through (SKEL_BOX)."""
+    out = f'{OUT}/skeleton_bold.mp4'
+    sw, sh = size(src)
+    bx, by, bw, bh = SKEL_BOX
+    W2, H2 = bw * 3, bh * 3
+    dec = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+                           stdout=subprocess.PIPE)
+    enc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W2}x{H2}',
+                            '-r', '20', '-i', '-', '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+    n = sw * sh * 3
+    while True:
+        buf = dec.stdout.read(n)
+        if len(buf) < n: break
+        im = Image.frombytes('RGB', (sw, sh), buf).crop((bx, by, bx + bw, by + bh)).resize((W2, H2), Image.Resampling.BICUBIC)
+        a = np.asarray(im).astype(np.float32)
+        peak = a.max(-1, keepdims=True)
+        a = np.where(peak > 25, a * (255 / np.maximum(peak, 1)), 0)          # full-strength colour on every line pixel
+        line = Image.fromarray(a.astype(np.uint8)).filter(ImageFilter.MaxFilter(5))
+        glow = ImageEnhance.Brightness(line.filter(ImageFilter.GaussianBlur(6))).enhance(0.8)
+        enc.stdin.write(ImageChops.lighter(glow, line).tobytes())
+    enc.stdin.close(); enc.wait(); dec.wait()
+    return out
 
 def size(f):
     out = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height',
@@ -40,6 +69,7 @@ def size(f):
 def tile_video(name, w, h):
     path, s, e = CLIPS[name]
     src = local(path)
+    if name == 'skel': src = bold_skeleton(src)
     sw, sh = size(src)
     if sw / sh > w / h: cw, ch = round(sh * w / h) // 2 * 2, sh
     else: cw, ch = sw, round(sw * h / w) // 2 * 2
