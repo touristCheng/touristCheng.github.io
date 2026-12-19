@@ -155,6 +155,7 @@ ICON = {
  'scholar': '<path d="M2 9.5 12 4l10 5.5-10 5.5z"/><path d="M6 11.7V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.3"/>',
  'github': '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
  'x': '<path d="M4 4l16 16M20 4 4 20"/>',
+ 'linkedin': '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/>',
  'cv': '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
 }
 def icon(n): return f'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[n]}</svg>'
@@ -162,6 +163,7 @@ def icon(n): return f'<svg viewBox="0 0 24 24" width="18" height="18" fill="none
 SOCIAL = [('mail', 'Email', 'mailto:shuocheng@gatech.edu'),
           ('scholar', 'Google Scholar', 'https://scholar.google.com/citations?user=5CL_0qMAAAAJ'),
           ('github', 'GitHub', 'https://github.com/touristCheng'),
+          ('linkedin', 'LinkedIn', 'https://www.linkedin.com/in/shuo-sean-cheng-002a46253/'),
           ('x', 'X / Twitter', 'https://x.com/ShuoCheng94'),
           ('cv', 'CV', 'assets/cv.pdf')]
 social_html = ''.join(f'<a class="social" href="{u}">{icon(i)}<span>{l}</span></a>' for i, l, u in SOCIAL)
