@@ -21,6 +21,9 @@ NOD = 'https://raw.githubusercontent.com/touristCheng/nod_tamp_web/main/demos/re
 # D/ = the DexScale project page videos, R/ = the curated real-world camera videos. Crops are the whole frame unless
 # the source has captions on it.
 FULL_720, FULL_1080, FULL_H2A = (0, 0, 1280, 720), (0, 0, 1920, 1080), (0, 0, 720, 405)
+# a filter instead of a crop: the story's human video below its caption, shifted right to keep the cup in frame, with
+# its 3D-path inset moved back into the corner
+TRACK_H2A = '[0:v]split[a][b];[a]crop=810:456:300:452[m];[b]crop=356:222:98:686[i];[m][i]overlay=0:234'
 CARDS = {
     'data': [   # the active span of each camera take
         ('R/adaptation/C0060.MP4', 10, 31, FULL_1080, 4),
@@ -54,7 +57,11 @@ CARDS = {
         (f'{EGO}/human.mp4', 0, 6.3, FULL_1080, 1),
         (f'{EGO}/replay_knife.mp4', 4, 16, FULL_720, 2),   # a human cut replayed on the robot
         ('https://egomimic.github.io/static/videos/groceries.mp4', 1, 8, (187, 0, 1733, 975), 1),   # caption bottom left
+        (f'{H2A}/story.mp4', 5, 11.6, TRACK_H2A, 1),   # Human2Any: a human pour with the cup's point tracks and 3D path
         (f'{H2A}/pourcup/trial1.mp4', 0, 9, FULL_H2A, 1.5),
+        (f'{H2A}/useroller/trial1.mp4', 0, 11.5, FULL_H2A, 2),      # RBY-1 rolls dough
+        (f'{H2A}/sortutensils/trial1.mp4', 0, 11.7, FULL_H2A, 2),   # Franka pick and place
+        (f'{H2A}/hangmugtree/trial1.mp4', 0, 12.3, FULL_H2A, 2),
     ],
     'composition': [   # LiLo-VLA: 16:9 out of the frame between the task name above and the setting below
         (f'{NOD}/b2.mp4', 0, 8.1, FULL_720, 1),
@@ -63,6 +70,9 @@ CARDS = {
         (f'{LILO}/b1.mp4', 0, 21, (4, 185, 530, 298), 3.5),
         (f'{NOD}/d1.mp4', 0, 10.9, FULL_720, 1.5),
         (f'{LILO}/c1.mp4', 3, 27, (8, 185, 532, 299), 4),
+        (f'{H2A}/pourcup/trial2.mp4', 0, 13, FULL_H2A, 2),          # Human2Any: RBY-1 pours into the bowl
+        (f'{H2A}/pourinbowl/trial1.mp4', 0, 8.4, FULL_H2A, 1.5),    # Franka pours
+        (f'{H2A}/hangmugtree/trial3.mp4', 0, 9, FULL_H2A, 1.5),     # Franka hangs the mug
     ],
 }
 
@@ -75,10 +85,14 @@ def local(src):
     return path
 
 def segment(src, s, e, crop, speed, out):
-    x, y, w, h = crop
-    vf = f'crop={w}:{h}:{x}:{y},scale={W}:{H}:flags=lanczos,setsar=1,setpts=(PTS-STARTPTS)/{speed},fps=30'
+    if isinstance(crop, str):
+        pre = crop + ','
+    else:
+        x, y, w, h = crop
+        pre = f'crop={w}:{h}:{x}:{y},'
+    vf = f'{pre}scale={W}:{H}:flags=lanczos,setsar=1,setpts=(PTS-STARTPTS)/{speed},fps=30'
     subprocess.run([FFMPEG, '-loglevel', 'error', '-y', '-ss', str(s), '-t', str(e - s), '-i', local(src),
-                    '-vf', vf, '-an', '-c:v', 'libx264', '-crf', '27', '-preset', 'slow',
+                    '-filter_complex' if isinstance(crop, str) else '-vf', vf, '-an', '-c:v', 'libx264', '-crf', '27', '-preset', 'slow',
                     '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], check=True)
 
 os.makedirs(DL, exist_ok=True)

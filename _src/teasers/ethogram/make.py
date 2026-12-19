@@ -1,6 +1,7 @@
 """Ethogram teaser: behavior tree that keeps branches balanced | real-world zero-shot deployment.
 
-usage: python3 make.py <dir with C0*.MP4> <dataset_overview strip png> <fonts dir> <out dir>
+usage: python3 make.py <site repo>/assets/directions <dataset_overview strip png> <fonts dir> <out dir>
+(the real-world tiles reuse the Research Experience data-card clips, made by ../directions/make.py)
 """
 import os, subprocess, sys
 from PIL import Image
@@ -12,15 +13,15 @@ L = 10.0
 W, H = 1120, 700
 os.makedirs(OUT, exist_ok=True)
 
-# name: (file, start, end, crop x,y,w,h in source pixels, label)
+# name: (file, start, end, crop x,y,w,h in source pixels (640x360), label)
 CLIPS = {
-    'cantray':  ('C0190', 52.0, 73.0, (330, 40, 780, 1040), 'Can into the green tray'),
-    'canblue':  ('C0202', 4.8, 25.0, (450, 110, 720, 970), 'Can onto the blue tray'),
-    'bottle':   ('C0207', 15.0, 23.5, (470, 50, 700, 940), 'Pull out the bottle'),
-    'knife':    ('C0206', 108.5, 131.0, (520, 70, 730, 980), 'Cut the sandwich'),
+    'knife':  ('data-5.mp4', 0, 5.1, (146, 0, 268, 360), 'Cut the sandwich'),
+    'whisk':  ('data-9.mp4', 0, 6.6, (166, 0, 268, 360), 'Stir with a whisk'),
+    'kettle': ('data-11.mp4', 0, 4.9, (120, 0, 268, 360), 'Pour from the kettle'),
+    'sweep':  ('data-7.mp4', 0, 5.1, (220, 0, 268, 360), 'Sweep into the drawer'),
 }
-ORDER = ['cantray', 'canblue', 'bottle', 'knife']
-REPEAT = {'bottle': 2}   # short clip: play twice per loop at ~1.7x
+ORDER = ['knife', 'whisk', 'kettle', 'sweep']
+REPEAT = {'knife': 2, 'whisk': 2, 'kettle': 2, 'sweep': 2}   # ~5 s clips: twice per 10 s loop, near their own speed
 PRED = ['place', 'pour', 'insert', 'press', 'push', 'pull', 'cut', 'stir', 'strike', 'sweep']
 PCOL = ['#e07a72', '#e9a23b', '#9bbf3d', '#4fae6e', '#3fae9f', '#5b84d6', '#5b84d6', '#9b6fd3', '#c27bb8', '#dd6fa0']
 
@@ -36,7 +37,7 @@ def tile_video(name, w, h):
     cw, ch, cx, cy = crop_for(region, w / h)
     out, one = f'{OUT}/v_{name}.mp4', f'{OUT}/v_{name}_once.mp4'
     vf = f'crop={cw}:{ch}:{cx}:{cy},scale={w}:{h}:flags=lanczos,setpts=(PTS-STARTPTS)*{L / rep / d:.5f},fps=30'
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(s), '-t', str(d), '-i', f'{SRC}/{f}.MP4', '-vf', vf,
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(s), '-t', str(d), '-i', f'{SRC}/{f}', '-vf', vf,
                     '-t', str(L / rep), '-an', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', one], check=True)
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-stream_loop', str(rep - 1), '-i', one, '-t', str(L),
                     '-an', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', out], check=True)
