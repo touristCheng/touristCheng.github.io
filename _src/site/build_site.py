@@ -38,18 +38,20 @@ def year(p):
     m = re.search(r'(20\d\d)', p['venues'][0][0])
     return int(m.group(1)) if m else 9999
 
-def award_html(a):
+def award_html(a, venue):
+    """Main-conference/journal recognition in deep red, workshop recognition in gray."""
     if not a: return ''
     head, _, rest = a.partition(',')
     rest = f' <span class="award-note">{html.escape(rest.strip())}</span>' if rest else ''
-    return f' <span class="award">{html.escape(head.strip())}</span>{rest}'
+    ws = ' workshop' if 'Workshop' in venue else ''
+    return f' <span class="award{ws}">{html.escape(head.strip())}</span>{rest}'
 
 def pub_html(p, with_id):
     (v0, a0), extra = p['venues'][0], p['venues'][1:]
     status = ' status' if v0 == 'In Submission' else ''
-    lines = [f'<div class="venue"><span class="venue-main{status}">{html.escape(v0)}</span>{award_html(a0)}</div>']
+    lines = [f'<div class="venue"><span class="venue-main{status}">{html.escape(v0)}</span>{award_html(a0, v0)}</div>']
     for v, a in extra:
-        lines.append(f'<div class="venue venue-sub">{html.escape(v)}{award_html(a)}</div>')
+        lines.append(f'<div class="venue venue-sub">{html.escape(v)}{award_html(a, v)}</div>')
     links = ''.join(f'<a class="btn" href="{html.escape(u)}">{LABEL.get(l, l)}</a>' for l, u in p['links'])
     links = f'<div class="links">{links}</div>' if links else ''
     idattr = f' id="pub-{p["id"]}"' if with_id else ''
@@ -200,7 +202,7 @@ page = f'''<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="{versioned("style.css")}">
 </head>
 <body>
 <header class="topbar">

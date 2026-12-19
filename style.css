@@ -5,8 +5,10 @@
   --bg-soft: #f6f8fa;
   --accent: #1a4d8f;
   --accent-soft: #eaf1fb;
-  --award: #9a3412;
-  --award-soft: #fff1e6;
+  --award: #b42318;
+  --award-soft: #fef3f2;
+  --award-ws: #b45309;
+  --award-ws-soft: #fdf1d6;
   --radius: 10px;
 }
 
@@ -136,6 +138,7 @@ h1 { font-size: 40px; line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
   display: inline-block; font-size: 12.5px; font-weight: 600; color: var(--award); background: var(--award-soft);
   padding: 1px 8px; border-radius: 6px; margin-left: 4px;
 }
+.award.workshop { color: var(--award-ws); background: var(--award-ws-soft); }
 .award-note { font-size: 13px; color: var(--muted); }
 .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .btn {
