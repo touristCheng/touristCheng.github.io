@@ -1,6 +1,6 @@
-"""A zoom-out onto a mosaic, shared by the Robot Data Engines card's mosaic clips (ethogram_mosaic.py,
-egoengine_mosaic.py): one video full frame, then the camera pulls back until it is one tile of a dense mosaic of
-videos, all playing. 16:9 tiles, no text."""
+"""A zoom-out onto a mosaic, shared by the research cards' mosaic clips (ethogram_mosaic.py for Robot Data Engines,
+egoengine_mosaic.py for Learning from Human Data): one video full frame, then the camera pulls back until it is one
+tile of a dense mosaic of videos, all playing. 16:9 tiles, no text."""
 import math, subprocess
 import cv2
 import numpy as np

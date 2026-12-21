@@ -25,7 +25,8 @@ NOD = 'https://raw.githubusercontent.com/touristCheng/nod_tamp_web/main/demos/re
 # card: [(source, start s, end s, crop x,y,w,h in source pixels, speed-up)]; a (human, robot) source pair is cut alike
 # D/ = the DexScale project page videos, R/ = the curated real-world camera videos, N/ = the NFD project videos,
 # S/ = files of the site itself, F/ = made by field_latent.py from N/2_cp.mp4, E/ = made by ethogram_mosaic.py from the
-# Ethogram renders, G/ = made by egoengine_mosaic.py from EgoEngine's synthesized robot videos. Crops are the whole frame unless the
+# Ethogram renders, G/ = made by egoengine_mosaic.py from EgoEngine's synthesized robot videos, O/ = made by ot_align.py
+# (needs POT) from the Sim-and-Real Co-Training project page videos. Crops are the whole frame unless the
 # source has captions on it.
 FULL_720, FULL_1080, FULL_H2A = (0, 0, 1280, 720), (0, 0, 1920, 1080), (0, 0, 720, 405)
 # a filter instead of a crop: the story's human video below its caption, shifted right to keep the cup in frame, with
@@ -55,6 +56,9 @@ CARDS = {
         ('D/vla/mustard_plate.mp4', 4, 16, FULL_720, 3),
         ('https://hychen-naza.github.io/vwm/assets/hero.mp4', 2, 18, FULL_1080, 3),   # DreamRehearse
     ],
+    'egoengine': [   # opens Learning from Human Data: the same pull-back over 34 of EgoEngine's synthesized robot videos
+        ('G/egoengine_mosaic.mp4', 0, 9.5, FULL_720, 1),
+    ],
     'human': [
         ((f'{BLEND}/A.mp4', f'{BLEND}/B.mp4'), 0, 7, (0, 230, 640, 360), 1),   # a 16:9 band of one tile each
         ((f'{BLEND}/A.mp4', f'{BLEND}/B.mp4'), 0, 7, (1920, 1480, 640, 360), 1),
@@ -72,12 +76,14 @@ CARDS = {
     ],
     'mosaic': [   # Ethogram: one simulated demonstration, the camera pulling back to a mosaic of 144 of them
         ('E/ethogram_mosaic.mp4', 0, 9.5, FULL_720, 1),
-        ('G/egoengine_mosaic.mp4', 0, 9.5, FULL_720, 1),   # EgoEngine: the same over 34 of its synthesized robot videos
     ],
     'representation': [
         # INVAR: the sim <-> real wipe of the wine pour, cut from the site's INVAR teaser below its corner labels (the
         # project page with the source videos is gone)
         ('S/assets/teasers/invar.mp4', 0, 5.4, (10, 62, 779, 438), 1),
+        # Sim-and-Real Co-Training: a small run of its OT latent alignment beside co-training, sim and real Stack frames
+        # called out on their points
+        ('O/ot_align.mp4', 0, 10.5, FULL_720, 1),
         ('F/field_latent.mp4', 0, 20.6, FULL_720, 1.5),   # NFD: sim pushes beside their density-field latent state
         # NFD: 16:9 out of the square real-robot takes, the pile, pusher and goal in frame
         ('N/rw_blocks.mp4', 0, 20, (0, 380, 1440, 810), 2),
@@ -104,6 +110,20 @@ def local(src):
         if not os.path.exists(path):
             subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ethogram_mosaic.py'),
                             ETHOGRAM, path], check=True)
+        return path
+    if src.startswith('O/'):   # made here by ot_align.py from the paper's project page videos, downloaded first
+        path, d = f'{DL}/{src[2:]}', f'{DL}/ot_sim2real'
+        if not os.path.exists(path):
+            os.makedirs(d, exist_ok=True)
+            vids = ['sim2real/demo_dist.mp4', 'sim2sim_img/viewpoint/ID/ours.mp4', 'sim2real/ours/stack_reset_ours.mp4']
+            files = []
+            for v in vids:
+                f = f'{d}/{v.replace("/", "_")}'
+                if not os.path.exists(f):
+                    urllib.request.urlretrieve(f'https://ot-sim2real.github.io/static/videos/{v}', f)
+                files.append(f)
+            subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ot_align.py'),
+                            *files, path], check=True)
         return path
     if src.startswith('G/'):   # made here from EgoEngine's synthesized robot videos, downloaded first
         path, blend = f'{DL}/{src[2:]}', f'{DL}/egoengine_blending'

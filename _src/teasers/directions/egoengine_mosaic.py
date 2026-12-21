@@ -1,4 +1,4 @@
-"""The Robot Data Engines card's EgoEngine clip: one robot video EgoEngine synthesized from an egocentric human video
+"""The Learning from Human Data card's EgoEngine clip: one robot video EgoEngine synthesized from an egocentric human video
 (the human hands inpainted away, robot hands rendered in), full frame, then the camera pulls back until it is one tile
 of a mosaic of them, all playing. 1280x720, no text.
 

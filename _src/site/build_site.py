@@ -81,16 +81,17 @@ THESIS = ('Robot foundation models are bottlenecked by both data supply and comp
           'including dexterous hands.')
 DIRECTIONS = [
     # Ethogram's mosaic, then the bimanual pan flip (dexterity-3) and the scissors cut (dexterity-2) twice each among
-    # a few single-hand tasks, EgoEngine's mosaic midway
-    ([('mosaic', [1]), ('dexterity', [3, 2, 1]), ('mosaic', [2]), ('data', [5]), ('dexterity', [3, 5]), ('data', [9]),
-      ('dexterity', [2]), ('data', [7])],
+    # a few single-hand tasks
+    ([('mosaic', None), ('dexterity', [3, 2, 1]), ('data', [5]), ('dexterity', [3, 5]), ('data', [9]), ('dexterity', [2]),
+      ('data', [7])],
      'Robot Data Engines',
      'Where robot data comes from: generating demonstrations from agentic simulation pipelines '
      '([dexscaleagent], [ethogram]), egocentric human videos ([egoengine]), and video world models '
      '([dreamrehearse]), then curating the training data ([gensim]) for dexterous robot policies and '
      'foundation models (WAM, VLA) so data scales beyond teleoperation.',
      ['dexscaleagent', 'ethogram', 'egoengine', 'dreamrehearse', 'gensim']),
-    ([('human', list(range(1, 12)))],   # not the Franka tabletop clips (human-12, -13)
+    # EgoEngine's mosaic first; not the Franka tabletop clips (human-12, -13)
+    ([('egoengine', None), ('human', list(range(1, 12)))],
      'Learning from Human Data',
      'From fine-grained human action understanding ([vidcap]) to using egocentric human videos as robot training '
      'signal: co-training policies across human and robot data ([egomimic]), converting them into dexterous '
