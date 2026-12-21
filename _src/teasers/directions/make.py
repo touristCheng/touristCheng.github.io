@@ -5,8 +5,8 @@ usage: FFMPEG=<ffmpeg> python3 make.py <site repo root> <dir with the DexScale p
        <dir with the curated real-world videos (adaptation/)> <download dir>
 writes <site>/assets/directions/<card>-<n>.mp4, or <card>-<n>-human.mp4 and -robot.mp4 for a pair the page slides
 between; clips from other project pages are downloaded into <download dir> first
-env NFD=<dir with the Neural Field Dynamics project videos (rw_*.mp4, Google Drive files on the project site)> for N/
-sources; env ONLY=<card>[,<card>...] remakes only those cards and keeps the other cards' files
+env NFD=<dir with the Neural Field Dynamics project videos (rw_*.mp4, 2_cp.mp4, Google Drive files on the project site)>
+for N/ and F/ sources; env ONLY=<card>[,<card>...] remakes only those cards and keeps the other cards' files
 """
 import glob, os, re, subprocess, sys, urllib.request
 
@@ -22,8 +22,9 @@ LILO = 'https://yy-gx.github.io/LiLo-VLA/static/videos'
 BLEND = 'https://egoengine.github.io/videos/blending/human'   # 6x3 mosaics of 640x640 tiles: human, robot
 NOD = 'https://raw.githubusercontent.com/touristCheng/nod_tamp_web/main/demos/real_videos'
 # card: [(source, start s, end s, crop x,y,w,h in source pixels, speed-up)]; a (human, robot) source pair is cut alike
-# D/ = the DexScale project page videos, R/ = the curated real-world camera videos, N/ = the NFD project videos. Crops are the whole frame unless
-# the source has captions on it.
+# D/ = the DexScale project page videos, R/ = the curated real-world camera videos, N/ = the NFD project videos,
+# S/ = files of the site itself, F/ = made by field_latent.py from N/2_cp.mp4. Crops are the whole frame unless the
+# source has captions on it.
 FULL_720, FULL_1080, FULL_H2A = (0, 0, 1280, 720), (0, 0, 1920, 1080), (0, 0, 720, 405)
 # a filter instead of a crop: the story's human video below its caption, shifted right to keep the cup in frame, with
 # its 3D-path inset moved back into the corner
@@ -67,11 +68,14 @@ CARDS = {
         (f'{H2A}/sortutensils/trial1.mp4', 0, 11.7, FULL_H2A, 2),   # Franka pick and place
         (f'{H2A}/hangmugtree/trial1.mp4', 0, 12.3, FULL_H2A, 2),
     ],
-    'representation': [   # NFD: 16:9 out of the square real-robot takes, the pile, pusher and goal in frame
+    'representation': [
+        # INVAR: the sim <-> real wipe of the wine pour, cut from the site's INVAR teaser below its corner labels (the
+        # project page with the source videos is gone)
+        ('S/assets/teasers/invar.mp4', 0, 5.4, (10, 62, 779, 438), 1),
+        ('F/field_latent.mp4', 0, 20.6, FULL_720, 1.5),   # NFD: sim pushes beside their density-field latent state
+        # NFD: 16:9 out of the square real-robot takes, the pile, pusher and goal in frame
         ('N/rw_blocks.mp4', 0, 20, (0, 380, 1440, 810), 2),
         ('N/rw_beans.mp4', 0, 20, (0, 380, 1440, 810), 2),
-        ('N/rw_blocks_oa.mp4', 0, 20, (0, 380, 1440, 810), 2),
-        ('N/rw_beans_oa.mp4', 0, 20, (0, 380, 1440, 810), 2),
     ],
     'composition': [   # LiLo-VLA: 16:9 out of the frame between the task name above and the setting below
         (f'{NOD}/b2.mp4', 0, 8.1, FULL_720, 1),
@@ -87,8 +91,14 @@ CARDS = {
 }
 
 def local(src):
-    if src[:2] in ('D/', 'R/', 'N/'):
-        return f'{ {"D": DEX, "R": REAL, "N": NFD}[src[0]]}/{src[2:]}'
+    if src[:2] in ('D/', 'R/', 'N/', 'S/'):
+        return f'{ {"D": DEX, "R": REAL, "N": NFD, "S": SITE}[src[0]]}/{src[2:]}'
+    if src.startswith('F/'):   # made here from the NFD project video
+        path = f'{DL}/{src[2:]}'
+        if not os.path.exists(path):
+            subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'field_latent.py'),
+                            f'{NFD}/2_cp.mp4', path], check=True)
+        return path
     path = f'{DL}/{re.sub(r"[^A-Za-z0-9.-]", "_", src.split("://", 1)[1])}'
     if not os.path.exists(path):
         urllib.request.urlretrieve(src, path)

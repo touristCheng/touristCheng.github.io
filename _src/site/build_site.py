@@ -75,10 +75,10 @@ all_html = '\n'.join(pub_html(p, False) for p in allp)
 # assets/directions/<group>-<n>.mp4 made by _src/teasers/directions/make.py, given as (group, clip numbers or None for
 # all), played in this order. A paper spanning several directions is listed under each. Dexterous manipulation is
 # the testbed across the cards rather than a card of its own.
-THESIS = ('Robot foundation models are limited by two things: how much useful robot data they see, and whether what '
-          'they learn can be recombined. I work on both, with <b>data engines</b> that turn scalable sources into robot '
-          'demonstrations, and <b>structured skill representations</b> that compose into tasks never trained on, '
-          'validated on multiple real robots, many of them dexterous.')
+THESIS = ('Robot foundation models are bottlenecked by both data supply and compositional generalization. I address '
+          'both with <b>data engines</b>—scaling demonstrations beyond teleoperation—and <b>structured representations '
+          'and skills</b> that recombine across task orders, layouts, and embodiments, validated across real robots, '
+          'including dexterous hands.')
 DIRECTIONS = [
     ([('dexterity', None), ('data', None)],
      'Robot Data Engines',
@@ -309,7 +309,7 @@ page = f'''<!doctype html>
 </section>
 
 <section class="bio">
-  <p>I am a fifth-year Ph.D. student at <a href="https://www.gatech.edu/">Georgia Tech</a>, advised by Prof. <a href="https://faculty.cc.gatech.edu/~danfei/">Danfei Xu</a>. My research is in robot learning: I build <b>data engines for robot foundation models</b> that generate and curate training data from simulation, human videos, and world models, and I study <b>structured representations</b> that let robots compose skills for long-horizon tasks.</p>
+  <p>I am a fifth-year Ph.D. student at <a href="https://www.gatech.edu/">Georgia Tech</a>, advised by Prof. <a href="https://faculty.cc.gatech.edu/~danfei/">Danfei Xu</a>. My research focuses on robot learning: building <b>data engines</b> that turn simulation, human videos, and world models into scalable robot data, and developing <b>generalizable representations and compositional skills</b> for long-horizon manipulation.</p>
   <p>Previously, I interned at Amazon FAR and NVIDIA SRL, and worked as a computer vision engineer at ByteDance. Before Georgia Tech, I was fortunate to work with Prof. Hao Su, Prof. Ravi Ramamoorthi, Prof. Lin Shao, and Prof. Bingbing Ni.</p>
 </section>
 
