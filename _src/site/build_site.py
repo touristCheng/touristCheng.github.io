@@ -165,6 +165,18 @@ document.querySelectorAll('.direction-media').forEach(m => {
 });
 </script>"""
 
+# A card's sentence is hidden until its title is clicked; clicking again hides it.
+FOLD_JS = """<script>
+document.querySelectorAll('.direction .fold').forEach(fold => {
+  const card = fold.closest('.direction');
+  fold.addEventListener('click', () => {
+    const open = !card.classList.contains('open');
+    card.classList.toggle('open', open);
+    fold.setAttribute('aria-expanded', open);
+  });
+});
+</script>"""
+
 def pub_name(pid, cls=''):
     """A publication's short name, linking to it in the selected list; one not listed there links to its project page
     (else its first link) in a new tab, and is plain text if it has no links."""
@@ -205,11 +217,16 @@ def named(text):
     text = re.sub(r'\((\[[\w-]+\](?:, \[[\w-]+\])*)\)', group, text)
     return re.sub(r'\[([\w-]+)\]', lambda m: chip(m[1]), text)
 
+def card_title(title):
+    """A card's title, also the switch that shows or hides its sentence; the chevron turns when it is open."""
+    return (f'<h3><button class="fold" type="button" aria-expanded="false">{title}'
+            f'<span class="chev">{ARROW.format("M6 9l6 6 6-6")}</span></button></h3>')
+
 directions_html = '\n'.join(f'''<article class="direction">
   {card_media(video)}
   <div class="direction-body">
-    <h3>{title}</h3>
-    <p>{named(text)}</p>
+    {card_title(title)}
+    <p class="direction-text">{named(text)}</p>
     <ul class="direction-pubs">{''.join(pub_line(p) for p in pubs)}</ul>
   </div>
 </article>''' for video, title, text, pubs in DIRECTIONS)
@@ -332,6 +349,7 @@ page = f'''<!doctype html>
 
 <footer class="wrap footer muted small">© 2026 Shuo Cheng · Last updated Dec 2026</footer>
 {CLIP_JS}
+{FOLD_JS}
 </body>
 </html>
 '''

@@ -78,6 +78,7 @@ h1 { font-size: 40px; line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
 /* Research experience */
 .thesis { margin: 0 0 18px; font-size: 16px; }
 .directions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.directions:has(.open) { align-items: start; }  /* an opened card grows alone; the rest keep their height */
 .direction { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .direction-media { position: relative; aspect-ratio: 16 / 9; background: var(--bg-soft); }
 .direction-media video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -98,9 +99,24 @@ h1 { font-size: 40px; line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
 .clip-nav.prev { left: 8px; }
 .clip-nav.next { right: 8px; }
 .direction-body { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 16px 16px 18px; }
-.direction h3 { font-size: 16px; font-weight: 600; line-height: 1.35; margin: 0 0 8px; }  /* each title on one line in four columns */
+.direction h3 { font-size: 15px; font-weight: 600; line-height: 1.35; margin: 0 0 8px; }  /* each title on one line in four columns */
 .direction p { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
-.direction-pubs { list-style: none; margin: auto 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.fold {  /* the title: shows or hides the card's sentence */
+  display: flex; align-items: center; gap: 6px; width: 100%; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: inherit; text-align: left;
+}
+.fold .chev {  /* a round badge; the negative margin lets it use the card's padding so long titles keep one line */
+  flex: none; display: inline-flex; width: 19px; height: 19px; padding: 3px; margin-right: -8px; box-sizing: border-box;
+  border-radius: 50%; background: var(--accent-soft); color: var(--accent); transition: transform .25s, background .2s;
+}
+.fold .chev svg { width: 100%; height: 100%; stroke-width: 3.2; }
+.fold:hover .chev { background: #dbe7f7; }
+.direction:not(.open) .fold .chev { animation: nudge 1.2s ease-in-out infinite; }  /* a closed card's arrow bobs */
+.direction.open .fold .chev { transform: rotate(180deg); }
+@keyframes nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .direction:not(.open) .fold .chev { animation: none; } }
+.direction:not(.open) .direction-text { display: none; }
+.direction-pubs { list-style: none; margin: 4px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); font-size: 13.5px; }
 .direction-pubs li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px; padding: 3px 0 3px 12px; }
 .direction-pubs li > :first-child { font-weight: 600; margin-left: -12px; }  /* a wrapped award hangs under the venue */
 .direction-pubs .award { font-size: 11.5px; padding: 0 5px; margin-left: 0; }
@@ -169,7 +185,7 @@ h3.sub { font-size: 17px; font-weight: 600; margin: 28px 0 6px; }
 @media (max-width: 1180px) {
   .pub { grid-template-columns: 340px 1fr; gap: 28px; }
   .teaser { width: 340px; }
-  .direction h3 { font-size: 15px; }
+  .direction h3 { font-size: 14px; }
 }
 @media (max-width: 960px) {
   .direction h3 { font-size: 16px; }
