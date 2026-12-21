@@ -1,4 +1,4 @@
-"""DreamRehearse teaser: any source of action -> rendered skeleton -> world-model dream (also in unseen scenes) -> filter
+"""DreamRehearse teaser: any source of action -> rendered skeleton + the initial real frame -> world-model dream (also in unseen scenes) -> filter
 -> student | real-robot rollouts of the student and its success rates.
 
 usage: python3 make.py <download dir> <out dir>
@@ -20,6 +20,7 @@ os.makedirs(OUT, exist_ok=True)
 CLIPS = {
     'skel':   ('realworld_dreams/hammer_demo_137_skeleton.mp4', 0, 12.65),
     'dream':  ('realworld_dreams/hammer_demo_137_dream.mp4', 0, 12.65),
+    'init':   ('realworld_dreams/hammer_demo_137_dream.mp4', 0, 0.04),   # its first frame: the real observation it starts from
     'ood1':   ('realworld_dreams/ood_vision_demo_17_dream.mp4', 0, 12.0),
     'ood2':   ('realworld_dreams/ood_vision_demo_47_dream.mp4', 0, 12.0),
     'ood3':   ('realworld_dreams/ood_position_demo_112_dream.mp4', 0, 10.2),
@@ -122,11 +123,16 @@ def design():
     rx, rw = 690, 400
     ix = lx + 16                      # inner left edge of the left card
 
-    # row 2: skeleton -> world model -> dream
+    # row 2: skeleton and the initial real frame, stacked -> world model -> dream. The world model is conditioned on the
+    # skeleton chunk and the history frames, starting from one real RGB observation (the project page's pipeline figure)
     tw, th = 196, 112
-    skel = (ix + 2, 182, tw, th)
+    iw, ih = 120, 68
+    skel = (ix + 2, 178, iw, ih)
+    init = (ix + 2, 178 + ih + 6, iw, ih)
     dream = (lx + lw - 18 - tw, 182, tw, th)
-    wm_x, wm_w = skel[0] + tw + 30, dream[0] - skel[0] - tw - 60
+    wm_x = skel[0] + iw + 34
+    wm_w = dream[0] - wm_x - 30
+    wm_y, wm_h = 238 - 42, 84
     # row 3: dreams in unseen scenes
     ow, oh = 186, 106
     og = (lw - 32 - 3 * ow) // 2
@@ -135,8 +141,8 @@ def design():
     vw, vh = rw - 28, (rw - 28) * 9 // 16 // 2 * 2
     sw2, sh2 = (vw - 10) // 2 // 2 * 2, 150
     reals = [(rx + 14, 112, vw, vh), (rx + 14, 112 + vh + 10, sw2, sh2), (rx + 14 + vw - sw2, 112 + vh + 10, sw2, sh2)]
-    tiles = [skel, dream] + oods + reals
-    names = ['skel', 'dream', 'ood1', 'ood2', 'ood3', 'real1', 'real2', 'real3']
+    tiles = [skel, init, dream] + oods + reals
+    names = ['skel', 'init', 'dream', 'ood1', 'ood2', 'ood3', 'real1', 'real2', 'real3']
 
     sources = ''.join(f'<span class="chip">{s}</span>' for s in ['Coding agent', 'VLA policy', 'Specialist policy', 'Simulator'])
     bars = [('Strike peg', 0, 80), ('Pour', 15, 85), ('Tongs', 25, 85)]
@@ -157,10 +163,13 @@ def design():
   <span style="font-size:12px;font-weight:600;color:#6b7280">&hellip; any action sequence</span></div>
 <div class="lab" style="left:{skel[0]}px;top:160px"><span style="color:#9ca3af">&darr;</span> rendered as a skeleton</div>
 <div class="lab" style="left:{dream[0]}px;top:160px;color:{O}">Dream</div>
-<div class="box" style="left:{wm_x}px;top:{skel[1] + 14}px;width:{wm_w}px;height:{th - 28}px;background:#fff7ed;border:2px solid #fdba74;flex-direction:column;gap:3px">
+<div class="box" style="left:{wm_x}px;top:{wm_y}px;width:{wm_w}px;height:{wm_h}px;background:#fff7ed;border:2px solid #fdba74;flex-direction:column;gap:3px">
   <div style="font-size:14px;font-weight:800;color:#9a3412">Video world model</div>
-  <div style="font-size:11px;font-weight:600;color:#9a3412;opacity:.8">skeleton-conditioned</div></div>
-{ARROW(skel[0] + tw + 6, skel[1] + th // 2 - 8, 20)}{ARROW(dream[0] - 26, skel[1] + th // 2 - 8, 20)}
+  <div style="font-size:11px;font-weight:600;color:#9a3412;opacity:.8;text-align:center;line-height:1.35">conditioned on the skeleton<br>and past frames, chunk by chunk</div></div>
+<svg class="abs" style="left:{skel[0] + iw + 4}px;top:{skel[1]}px" width="30" height="{2 * ih + 6}" viewBox="0 0 30 {2 * ih + 6}">
+  <path d="M2 {ih // 2}C 16 {ih // 2}, 14 {ih + 3}, 26 {ih + 3}M2 {ih + 6 + ih // 2}C 16 {ih + 6 + ih // 2}, 14 {ih + 3}, 26 {ih + 3}M21 {ih - 2}l5 5-5 5"
+    fill="none" stroke="#9ca3af" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{ARROW(dream[0] - 26, wm_y + wm_h // 2 - 8, 20)}
 <div class="lab" style="left:{ix}px;top:336px">Dreams in scenes never recorded</div>
 <div class="box" style="left:{ix}px;top:500px;width:{lw - 32}px;height:62px;background:#f8fafc;border:1.5px dashed #cbd5e1;gap:14px;justify-content:flex-start;padding:0 16px">
   <div style="font-size:13px;font-weight:800;color:#111827;line-height:1.3">Filter with<br>Robometer</div>
@@ -186,9 +195,10 @@ def design():
 ''' + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:#111;border-radius:10px"></div>' for x, y, w, h in tiles) + '</body></html>'
 
     ring = lambda t, c, wdt: f'<div class="abs" style="left:{t[0]}px;top:{t[1]}px;width:{t[2]}px;height:{t[3]}px;border-radius:10px;box-shadow:0 0 0 {wdt}px {c}"></div>'
-    fg = HEAD + ring(skel, '#fff', 6) + ring(dream, '#fff', 6) + ''.join(ring(t, '#fff', 6) for t in oods + reals) + \
+    fg = HEAD + ring(skel, '#fff', 6) + ring(init, '#fff', 6) + ring(dream, '#fff', 6) + ''.join(ring(t, '#fff', 6) for t in oods + reals) + \
         ring(dream, O, 2.5) + ''.join(ring(t, O, 2.5) for t in oods) + \
         f'<span class="gen" style="left:{dream[0] + dream[2] - 72}px;top:{dream[1] + 7}px">GENERATED</span>' + \
+        f'<span class="pill" style="left:{init[0] + 5}px;top:{init[1] + 5}px;font-size:10px;padding:1px 6px">real first frame</span>' + \
         ''.join(f'<span class="pill" style="left:{x + 7}px;top:{y + 7}px">{p}</span>'
                 for (x, y, w, h), p in zip(oods, ['unseen tablecloth', 'unseen objects', 'new block position'])) + \
         ''.join(f'<span class="pill" style="left:{x + 8}px;top:{y + 8}px">{p}</span>'
