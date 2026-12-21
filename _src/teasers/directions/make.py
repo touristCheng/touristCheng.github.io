@@ -6,13 +6,14 @@ usage: FFMPEG=<ffmpeg> python3 make.py <site repo root> <dir with the DexScale p
 writes <site>/assets/directions/<card>-<n>.mp4, or <card>-<n>-human.mp4 and -robot.mp4 for a pair the page slides
 between; clips from other project pages are downloaded into <download dir> first
 env NFD=<dir with the Neural Field Dynamics project videos (rw_*.mp4, 2_cp.mp4, Google Drive files on the project site)>
-for N/ and F/ sources; env ONLY=<card>[,<card>...] remakes only those cards and keeps the other cards' files
+for N/ and F/ sources; env ETHOGRAM=<Ethogram multiview_work/out1000 dir> for E/ sources (G/ sources download their own); env ONLY=<card>[,<card>...] remakes only those cards and keeps the other cards' files
 """
 import glob, os, re, subprocess, sys, urllib.request
 
 SITE, DEX, REAL, DL = (os.path.abspath(a) for a in sys.argv[1:5])
 FFMPEG = os.environ.get('FFMPEG', 'ffmpeg')
 NFD = os.environ.get('NFD', '')
+ETHOGRAM = os.environ.get('ETHOGRAM', '')
 ONLY = [c for c in os.environ.get('ONLY', '').split(',') if c]
 W, H = 640, 360
 
@@ -23,7 +24,8 @@ BLEND = 'https://egoengine.github.io/videos/blending/human'   # 6x3 mosaics of 6
 NOD = 'https://raw.githubusercontent.com/touristCheng/nod_tamp_web/main/demos/real_videos'
 # card: [(source, start s, end s, crop x,y,w,h in source pixels, speed-up)]; a (human, robot) source pair is cut alike
 # D/ = the DexScale project page videos, R/ = the curated real-world camera videos, N/ = the NFD project videos,
-# S/ = files of the site itself, F/ = made by field_latent.py from N/2_cp.mp4. Crops are the whole frame unless the
+# S/ = files of the site itself, F/ = made by field_latent.py from N/2_cp.mp4, E/ = made by ethogram_mosaic.py from the
+# Ethogram renders, G/ = made by egoengine_mosaic.py from EgoEngine's synthesized robot videos. Crops are the whole frame unless the
 # source has captions on it.
 FULL_720, FULL_1080, FULL_H2A = (0, 0, 1280, 720), (0, 0, 1920, 1080), (0, 0, 720, 405)
 # a filter instead of a crop: the story's human video below its caption, shifted right to keep the cup in frame, with
@@ -68,6 +70,10 @@ CARDS = {
         (f'{H2A}/sortutensils/trial1.mp4', 0, 11.7, FULL_H2A, 2),   # Franka pick and place
         (f'{H2A}/hangmugtree/trial1.mp4', 0, 12.3, FULL_H2A, 2),
     ],
+    'mosaic': [   # Ethogram: one simulated demonstration, the camera pulling back to a mosaic of 144 of them
+        ('E/ethogram_mosaic.mp4', 0, 9.5, FULL_720, 1),
+        ('G/egoengine_mosaic.mp4', 0, 9.5, FULL_720, 1),   # EgoEngine: the same over 34 of its synthesized robot videos
+    ],
     'representation': [
         # INVAR: the sim <-> real wipe of the wine pour, cut from the site's INVAR teaser below its corner labels (the
         # project page with the source videos is gone)
@@ -93,6 +99,26 @@ CARDS = {
 def local(src):
     if src[:2] in ('D/', 'R/', 'N/', 'S/'):
         return f'{ {"D": DEX, "R": REAL, "N": NFD, "S": SITE}[src[0]]}/{src[2:]}'
+    if src.startswith('E/'):   # made here from the Ethogram renders
+        path = f'{DL}/{src[2:]}'
+        if not os.path.exists(path):
+            subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ethogram_mosaic.py'),
+                            ETHOGRAM, path], check=True)
+        return path
+    if src.startswith('G/'):   # made here from EgoEngine's synthesized robot videos, downloaded first
+        path, blend = f'{DL}/{src[2:]}', f'{DL}/egoengine_blending'
+        if not os.path.exists(path):
+            os.makedirs(f'{blend}/inp', exist_ok=True)
+            files = {'B.mp4': f'{BLEND}/B.mp4'}
+            for task in ('mustard', 'drawer', 'hammer', 'flower'):
+                for n in range(1, 5):
+                    files[f'inp/{task}_{n}.mp4'] = f'{BLEND[:-6]}/{task}/{n}/inpainted_video.mp4'
+            for f, url in files.items():
+                if not os.path.exists(f'{blend}/{f}'):
+                    urllib.request.urlretrieve(url, f'{blend}/{f}')
+            subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'egoengine_mosaic.py'),
+                            blend, path], check=True)
+        return path
     if src.startswith('F/'):   # made here from the NFD project video
         path = f'{DL}/{src[2:]}'
         if not os.path.exists(path):

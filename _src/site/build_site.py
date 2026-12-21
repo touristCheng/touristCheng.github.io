@@ -80,14 +80,17 @@ THESIS = ('Robot foundation models are bottlenecked by both data supply and comp
           'and skills</b> that recombine across task orders, layouts, and embodiments, validated across real robots, '
           'including dexterous hands.')
 DIRECTIONS = [
-    ([('dexterity', None), ('data', None)],
+    # Ethogram's mosaic, then the bimanual pan flip (dexterity-3) and the scissors cut (dexterity-2) twice each among
+    # a few single-hand tasks, EgoEngine's mosaic midway
+    ([('mosaic', [1]), ('dexterity', [3, 2, 1]), ('mosaic', [2]), ('data', [5]), ('dexterity', [3, 5]), ('data', [9]),
+      ('dexterity', [2]), ('data', [7])],
      'Robot Data Engines',
      'Where robot data comes from: generating demonstrations from agentic simulation pipelines '
      '([dexscaleagent], [ethogram]), egocentric human videos ([egoengine]), and video world models '
      '([dreamrehearse]), then curating the training data ([gensim]) for dexterous robot policies and '
      'foundation models (WAM, VLA) so data scales beyond teleoperation.',
      ['dexscaleagent', 'ethogram', 'egoengine', 'dreamrehearse', 'gensim']),
-    ([('human', None)],
+    ([('human', list(range(1, 12)))],   # not the Franka tabletop clips (human-12, -13)
      'Learning from Human Data',
      'From fine-grained human action understanding ([vidcap]) to using egocentric human videos as robot training '
      'signal: co-training policies across human and robot data ([egomimic]), converting them into dexterous '
@@ -112,13 +115,14 @@ DIRECTIONS = [
 ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{}"/></svg>'
 
 def group_clips(name, keep):
-    """A clip group's files in order, each [robot] or [robot, human] for a pair, only the numbers in keep if given."""
+    """A clip group's files, each [robot] or [robot, human] for a pair: all in number order, or the numbers in keep in
+    that order (a number may repeat, to show a clip more often)."""
     clips = {}
     for f in glob.glob(f'{SITE}/assets/directions/{name}-*.mp4'):
         n, side = re.fullmatch(rf'{name}-(\d+)(?:-(human|robot))?\.mp4', os.path.basename(f)).groups()
-        if keep is None or int(n) in keep:
-            clips.setdefault(int(n), {})[side] = versioned(os.path.relpath(f, SITE))
-    return [[c[None]] if None in c else [c['robot'], c['human']] for _, c in sorted(clips.items())]
+        clips.setdefault(int(n), {})[side] = versioned(os.path.relpath(f, SITE))
+    order = sorted(clips) if keep is None else keep
+    return [[clips[n][None]] if None in clips[n] else [clips[n]['robot'], clips[n]['human']] for n in order]
 
 def card_media(groups):
     """The card's clips played in turn in one video (the script below swaps the source), arrows when there are several.
