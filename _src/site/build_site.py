@@ -75,7 +75,7 @@ all_html = '\n'.join(pub_html(p, False) for p in allp)
 # assets/directions/<group>-<n>.mp4 made by _src/teasers/directions/make.py, given as (group, clip numbers or None for
 # all), played in this order. A paper spanning several directions is listed under each. Dexterous manipulation is
 # the testbed across the cards rather than a card of its own.
-THESIS = ('Robot foundation models are bottlenecked by both data supply and compositional generalization. I address '
+THESIS = ('Robot foundation models are bottlenecked by both data acquisition and compositional generalization. I address '
           'both with <b>data engines</b>—scaling demonstrations beyond teleoperation—and <b>structured representations '
           'and skills</b> that recombine across task orders, layouts, and embodiments, validated across real robots, '
           'including dexterous hands.')
