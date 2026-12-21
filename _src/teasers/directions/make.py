@@ -26,7 +26,7 @@ NOD = 'https://raw.githubusercontent.com/touristCheng/nod_tamp_web/main/demos/re
 # D/ = the DexScale project page videos, R/ = the curated real-world camera videos, N/ = the NFD project videos,
 # S/ = files of the site itself, F/ = made by field_latent.py from N/2_cp.mp4, E/ = made by ethogram_mosaic.py from the
 # Ethogram renders, G/ = made by egoengine_mosaic.py from EgoEngine's synthesized robot videos, O/ = made by ot_align.py
-# (needs POT) from the Sim-and-Real Co-Training project page videos. Crops are the whole frame unless the
+# (needs POT) from the Sim-and-Real Co-Training project page videos, I/ = made by invar_zoom.py from the INVAR teaser. Crops are the whole frame unless the
 # source has captions on it.
 FULL_720, FULL_1080, FULL_H2A = (0, 0, 1280, 720), (0, 0, 1920, 1080), (0, 0, 720, 405)
 # a filter instead of a crop: the story's human video below its caption, shifted right to keep the cup in frame, with
@@ -78,9 +78,9 @@ CARDS = {
         ('E/ethogram_mosaic.mp4', 0, 9.5, FULL_720, 1),
     ],
     'representation': [
-        # INVAR: the sim <-> real wipe of the wine pour, cut from the site's INVAR teaser below its corner labels (the
-        # project page with the source videos is gone)
-        ('S/assets/teasers/invar.mp4', 0, 5.4, (10, 62, 779, 438), 1),
+        # INVAR: the sim <-> real wipe of the wine pour pulling back into the middle tile of the 3x3 grid of tasks and
+        # embodiments, made from the site's INVAR teaser (the project page with the source videos is gone)
+        ('I/invar_zoom.mp4', 0, 6.7, FULL_720, 1),
         # Sim-and-Real Co-Training: a small run of its OT latent alignment beside co-training, sim and real Stack frames
         # called out on their points
         ('O/ot_align.mp4', 0, 10.5, FULL_720, 1),
@@ -110,6 +110,12 @@ def local(src):
         if not os.path.exists(path):
             subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ethogram_mosaic.py'),
                             ETHOGRAM, path], check=True)
+        return path
+    if src.startswith('I/'):   # made here by invar_zoom.py from the site's INVAR teaser
+        path = f'{DL}/{src[2:]}'
+        if not os.path.exists(path):
+            subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'invar_zoom.py'),
+                            f'{SITE}/assets/teasers/invar.mp4', path], check=True)
         return path
     if src.startswith('O/'):   # made here by ot_align.py from the paper's project page videos, downloaded first
         path, d = f'{DL}/{src[2:]}', f'{DL}/ot_sim2real'
