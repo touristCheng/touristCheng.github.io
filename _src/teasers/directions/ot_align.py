@@ -93,8 +93,8 @@ def frame_at(path, anchors, s, crop=None, top=False):
         f = g
     if crop:
         f = f[crop[1]:crop[3], crop[0]:crop[2]]
-    h, w = f.shape[:2]                                    # to the callouts' 112:68
-    cw = min(w, int(h * 112 / 68)); ch = int(cw * 68 / 112)
+    h, w = f.shape[:2]                                    # to the callouts' shape
+    cw = min(w, int(h * TW / TH)); ch = int(cw * TH / TW)
     y0 = 0 if top else (h - ch) // 2                      # the sim view keeps its top, where the stack ends up
     return f[y0:y0 + ch, (w - cw) // 2:(w - cw) // 2 + cw]
 
@@ -273,7 +273,7 @@ print('trained', STEPS, 'steps; final OT loss', LOSS[-1])
 T_HOLD0, T_TRAIN, T_END = 1.2, 7.0, 10.5
 font = ImageFont.truetype(FONT, 30 * SS)
 font_s = ImageFont.truetype(FONT, 24 * SS)
-PANELS = [((40, 70, 580, 560), 'co-training', SN_CO, False), ((660, 70, 580, 560), 'OT alignment (ours)', SN_OT, True)]
+PANELS = [((14, 70, 616, 570), 'co-training', SN_CO, False), ((650, 70, 616, 570), 'OT alignment (ours)', SN_OT, True)]
 
 
 def view(zs, zt):
@@ -296,10 +296,10 @@ def lerp_snap(sn, f):
     return [a * (1 - u) + b * u for a, b in zip(sn[i], sn[i + 1])]
 
 
-TW, TH, BD = 112, 68, 3                                # a callout's demo frame and its domain-coloured border
+TW, TH, BD = 164, 100, 3                               # a callout's frame and its domain-coloured border
 CROP = (22, 4, 214, 120)                               # x0, y0, x1, y1 in a tile: the table area with the blocks
-SIDE = TW + 2 * BD + 26                                # callout columns either side of a panel's points
-CALL_Y = (0.17, 0.5, 0.83)                             # the callouts' rows, as fractions of the panel height
+SIDE = TW + 2 * BD + 18                                # callout columns either side of a panel's points
+CALL_Y = (0.15, 0.5, 0.85)                             # the callouts' rows, as fractions of the panel height
 
 
 def to_px(z, rect, c, span):
