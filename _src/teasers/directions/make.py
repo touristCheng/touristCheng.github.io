@@ -5,11 +5,15 @@ usage: FFMPEG=<ffmpeg> python3 make.py <site repo root> <dir with the DexScale p
        <dir with the curated real-world videos (adaptation/)> <download dir>
 writes <site>/assets/directions/<card>-<n>.mp4, or <card>-<n>-human.mp4 and -robot.mp4 for a pair the page slides
 between; clips from other project pages are downloaded into <download dir> first
+env NFD=<dir with the Neural Field Dynamics project videos (rw_*.mp4, Google Drive files on the project site)> for N/
+sources; env ONLY=<card>[,<card>...] remakes only those cards and keeps the other cards' files
 """
 import glob, os, re, subprocess, sys, urllib.request
 
 SITE, DEX, REAL, DL = (os.path.abspath(a) for a in sys.argv[1:5])
 FFMPEG = os.environ.get('FFMPEG', 'ffmpeg')
+NFD = os.environ.get('NFD', '')
+ONLY = [c for c in os.environ.get('ONLY', '').split(',') if c]
 W, H = 640, 360
 
 H2A = 'https://human2any.github.io/real_demos'
@@ -18,7 +22,7 @@ LILO = 'https://yy-gx.github.io/LiLo-VLA/static/videos'
 BLEND = 'https://egoengine.github.io/videos/blending/human'   # 6x3 mosaics of 640x640 tiles: human, robot
 NOD = 'https://raw.githubusercontent.com/touristCheng/nod_tamp_web/main/demos/real_videos'
 # card: [(source, start s, end s, crop x,y,w,h in source pixels, speed-up)]; a (human, robot) source pair is cut alike
-# D/ = the DexScale project page videos, R/ = the curated real-world camera videos. Crops are the whole frame unless
+# D/ = the DexScale project page videos, R/ = the curated real-world camera videos, N/ = the NFD project videos. Crops are the whole frame unless
 # the source has captions on it.
 FULL_720, FULL_1080, FULL_H2A = (0, 0, 1280, 720), (0, 0, 1920, 1080), (0, 0, 720, 405)
 # a filter instead of a crop: the story's human video below its caption, shifted right to keep the cup in frame, with
@@ -63,6 +67,12 @@ CARDS = {
         (f'{H2A}/sortutensils/trial1.mp4', 0, 11.7, FULL_H2A, 2),   # Franka pick and place
         (f'{H2A}/hangmugtree/trial1.mp4', 0, 12.3, FULL_H2A, 2),
     ],
+    'representation': [   # NFD: 16:9 out of the square real-robot takes, the pile, pusher and goal in frame
+        ('N/rw_blocks.mp4', 0, 20, (0, 380, 1440, 810), 2),
+        ('N/rw_beans.mp4', 0, 20, (0, 380, 1440, 810), 2),
+        ('N/rw_blocks_oa.mp4', 0, 20, (0, 380, 1440, 810), 2),
+        ('N/rw_beans_oa.mp4', 0, 20, (0, 380, 1440, 810), 2),
+    ],
     'composition': [   # LiLo-VLA: 16:9 out of the frame between the task name above and the setting below
         (f'{NOD}/b2.mp4', 0, 8.1, FULL_720, 1),
         (f'{LILO}/a1.mp4', 5, 29, (4, 185, 532, 299), 4),
@@ -77,8 +87,8 @@ CARDS = {
 }
 
 def local(src):
-    if src[:2] in ('D/', 'R/'):
-        return f'{DEX if src[0] == "D" else REAL}/{src[2:]}'
+    if src[:2] in ('D/', 'R/', 'N/'):
+        return f'{ {"D": DEX, "R": REAL, "N": NFD}[src[0]]}/{src[2:]}'
     path = f'{DL}/{re.sub(r"[^A-Za-z0-9.-]", "_", src.split("://", 1)[1])}'
     if not os.path.exists(path):
         urllib.request.urlretrieve(src, path)
@@ -97,9 +107,12 @@ def segment(src, s, e, crop, speed, out):
 
 os.makedirs(DL, exist_ok=True)
 os.makedirs(f'{SITE}/assets/directions', exist_ok=True)
-for old in glob.glob(f'{SITE}/assets/directions/*.mp4'):
-    os.remove(old)
+for card in ONLY or CARDS:
+    for old in glob.glob(f'{SITE}/assets/directions/{card}-*.mp4'):
+        os.remove(old)
 for card, clips in CARDS.items():
+    if ONLY and card not in ONLY:
+        continue
     for i, (src, *rest) in enumerate(clips, 1):
         if isinstance(src, tuple):
             for side, one in zip(('human', 'robot'), src):

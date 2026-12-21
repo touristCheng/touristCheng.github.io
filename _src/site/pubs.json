@@ -215,7 +215,16 @@
   {
    "id": "gensim",
    "title": "Active Generative Simulation: Meta-Learning What to Simulate for Sim-and-Real Policy Co-Training",
-   "links": [],
+   "links": [
+    [
+     "pdf",
+     "https://arxiv.org/pdf/2610.19479"
+    ],
+    [
+     "project",
+     "https://meta-gensim.github.io"
+    ]
+   ],
    "authors": "Liqian Ma, Vaibhav Saxena, Utkarsh Aashu Mishra, <b>Shuo Cheng</b>, Yongxin Chen, Danfei Xu",
    "venues": [
     [
@@ -544,6 +553,7 @@
   "ot-sim2real",
   "cont",
   "lilovla",
+  "gensim",
   "ucsnet",
   "vidcap",
   "regrasp",

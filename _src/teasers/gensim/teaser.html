@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- Active GenSim teaser, 1120x700: the paper's Fig. 1 laid out for 16:10. The method box (manual alignment vs.
+     MetaGenSim) and the real-data photo are crops of the figure (c/, from make.py); the sim data, the co-training
+     network, the flows and the real-world performance chart are redrawn. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+body{width:1120px;height:700px;background:#fff;font-family:Inter,sans-serif;color:#111827;position:relative;overflow:hidden}
+.abs{position:absolute}
+.lbl{position:absolute;text-align:center;font-weight:800;letter-spacing:-.01em}
+</style></head><body>
+
+<!-- flows, behind everything -->
+<svg class="abs" style="left:0;top:0" width="1120" height="700" viewBox="0 0 1120 700">
+  <defs>
+    <linearGradient id="go" x1="0" x2="1"><stop offset="0" stop-color="#f6b48a" stop-opacity=".75"/><stop offset="1" stop-color="#f6b48a" stop-opacity=".35"/></linearGradient>
+    <linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#7cc4ec" stop-opacity=".75"/><stop offset="1" stop-color="#7cc4ec" stop-opacity=".35"/></linearGradient>
+    <linearGradient id="go2" x1="0" x2="1"><stop offset="0" stop-color="#f6b48a" stop-opacity=".35"/><stop offset="1" stop-color="#f6b48a" stop-opacity=".8"/></linearGradient>
+    <linearGradient id="gb2" x1="0" x2="1"><stop offset="0" stop-color="#7cc4ec" stop-opacity=".35"/><stop offset="1" stop-color="#7cc4ec" stop-opacity=".8"/></linearGradient>
+  </defs>
+  <!-- real data -> manual-alignment row, sim data -> MetaGenSim row -->
+  <path d="M172 192 C 190 192, 186 136, 204 136 L204 296 C 186 296, 190 328, 172 328 Z" fill="url(#go)"/>
+  <path d="M164 440 C 186 440, 184 304, 204 304 L204 560 C 184 560, 186 560, 164 560 Z" fill="url(#gb)"/>
+  <!-- both rows -> the co-training network -->
+  <path d="M876 136 C 905 136, 905 198, 930 198 L930 246 C 905 246, 905 296, 876 296 Z" fill="url(#go2)"/>
+  <path d="M876 304 C 905 304, 905 246, 930 246 L930 294 C 905 294, 905 560, 876 560 Z" fill="url(#gb2)"/>
+</svg>
+
+<!-- real data -->
+<div class="lbl" style="left:22px;top:150px;width:150px;font-size:21px;color:#e2763a">Real Data</div>
+<img class="abs" src="c/real.png" style="left:24px;top:184px;width:144px;height:144px;border-radius:16px;border:3px solid #f4a774;box-shadow:0 0 0 6px #fde6d6">
+<svg class="abs" style="left:73px;top:350px" width="46" height="46" viewBox="0 0 46 46"><path d="M23 4v38M4 23h38" stroke="#3b82f6" stroke-width="7" stroke-linecap="round"/></svg>
+
+<!-- sim data: stacked cylinder -->
+<svg class="abs" style="left:28px;top:406px" width="136" height="168" viewBox="0 0 136 168">
+  <g stroke="#fff" stroke-width="2">
+    <path d="M6 130v26a62 14 0 0 0 124 0v-26z" fill="#1f5f99"/><ellipse cx="68" cy="130" rx="62" ry="14" fill="#2f7cc0"/>
+    <path d="M6 96v34a62 14 0 0 0 124 0v-34z" fill="#2f7cc0"/><ellipse cx="68" cy="96" rx="62" ry="14" fill="#4b9ad9"/>
+    <path d="M6 62v34a62 14 0 0 0 124 0v-34z" fill="#4b9ad9"/><ellipse cx="68" cy="62" rx="62" ry="14" fill="#6fb6ea"/>
+    <path d="M6 28v34a62 14 0 0 0 124 0v-34z" fill="#6fb6ea"/><ellipse cx="68" cy="28" rx="62" ry="14" fill="#a5d6f6"/>
+  </g>
+</svg>
+<div class="lbl" style="left:22px;top:578px;width:150px;font-size:21px;color:#1f5f99">Sim Data</div>
+
+<!-- the question and the method box (crop of the figure) -->
+<div class="lbl" style="left:200px;top:66px;width:680px;font-size:29px;font-weight:600;color:#3fb0dd">What sim data should be generated?</div>
+<img class="abs" src="c/box.png" style="left:200px;top:120px;width:680px">
+<div class="abs" style="left:200px;top:584px;width:680px;text-align:center;font-size:16px;line-height:1.45;font-weight:500;color:#4b5563"><b style="color:#374151">Manual alignment:</b> experts hand-tune what the simulator generates.<br><b style="color:#2f7d32">MetaGenSim:</b> a meta-learned rater scores sim data by its value to the policy.</div>
+
+<!-- co-training network -->
+<svg class="abs" style="left:916px;top:150px" width="160" height="192" viewBox="0 0 160 192">
+  <g stroke="#1f5f8b" stroke-width="3.2" fill="none">
+    <path d="M24 48L80 24M24 48L80 72M24 48L80 120M24 48L80 168M24 96L80 24M24 96L80 72M24 96L80 120M24 96L80 168M24 144L80 24M24 144L80 72M24 144L80 120M24 144L80 168"/>
+    <path d="M80 24L136 72M80 72L136 72M80 120L136 72M80 168L136 72M80 24L136 120M80 72L136 120M80 120L136 120M80 168L136 120"/>
+  </g>
+  <g fill="#1f5f8b" stroke="#fff" stroke-width="3">
+    <circle cx="24" cy="48" r="15"/><circle cx="24" cy="96" r="15"/><circle cx="24" cy="144" r="15"/>
+    <circle cx="80" cy="24" r="15"/><circle cx="80" cy="72" r="15"/><circle cx="80" cy="120" r="15"/><circle cx="80" cy="168" r="15"/>
+    <circle cx="136" cy="72" r="15"/><circle cx="136" cy="120" r="15"/>
+  </g>
+</svg>
+<div class="lbl" style="left:886px;top:348px;width:220px;font-size:19px;line-height:1.25">Sim-and-Real<br>Co-Training</div>
+<svg class="abs" style="left:968px;top:404px" width="56" height="26" viewBox="0 0 56 26"><path d="M4 4L28 22L52 4" fill="none" stroke="#7cc4ec" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+
+<!-- real-world performance -->
+<div class="abs" style="left:896px;top:438px;width:200px;height:198px;border:2.5px solid #1e3a4c;border-radius:14px;background:#f5f6f7;box-sizing:border-box">
+  <div style="text-align:center;font-size:15.5px;font-weight:700;margin-top:9px;color:#1e3a4c">Real-world performance</div>
+  <svg class="abs" style="left:0;top:36px" width="196" height="156" viewBox="0 0 196 156">
+    <defs><marker id="ax" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f5f8b"/></marker>
+      <marker id="gr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3fa34d"/></marker></defs>
+    <path d="M28 112V10" stroke="#1f5f8b" stroke-width="2.4" marker-end="url(#ax)"/>
+    <path d="M28 112H184" stroke="#1f5f8b" stroke-width="2.4" marker-end="url(#ax)"/>
+    <rect x="46" y="82" width="32" height="30" fill="#ea7a3a"/>
+    <rect x="128" y="82" width="32" height="30" fill="#ea7a3a"/><rect x="128" y="18" width="32" height="64" fill="#1a9ad6"/>
+    <path d="M68 72L116 26" stroke="#3fa34d" stroke-width="2.6" marker-end="url(#gr)"/>
+    <text x="62" y="134" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3a4c">Real only</text>
+    <text x="144" y="134" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3a4c">Sim + real</text>
+  </svg>
+</div>
+</body></html>

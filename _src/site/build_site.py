@@ -14,7 +14,7 @@ SHORT = {
     'human2any': 'Human2Any', 'egoengine': 'EgoEngine', 'league': 'LEAGUE', 'nod': 'NOD-TAMP',
     'ot-sim2real': 'Sim-Real Co-Training', 'cont': 'Continual Skills', 'dexscaleagent': 'DexScale-Agent',
     'ethogram': 'Ethogram', 'lilovla': 'LiLo-VLA', 'invar': 'INVAR', 'dreamrehearse': 'DreamRehearse',
-    'ucsnet': 'UCSNet', 'vidcap': 'Sports Captioning', 'regrasp': 'Regrasp', 'field': 'Neural Field Dynamics',
+    'ucsnet': 'UCSNet', 'vidcap': 'Sport Video Captioning', 'regrasp': 'Regrasp', 'field': 'Neural Field Dynamics',
     'egomimic': 'EgoMimic', 'gensim': 'Active GenSim', 'actdiff': 'Active Perception', 'survey': 'TAMP Survey',
     'legibility': 'Legibility Diffuser', 'discern': 'Learning to Discern', 'normal': 'Normal-Assisted Stereo',
     'cosrec': 'CosRec', 'graphvidcap': 'Graph Captioning', 'hash': 'Progressive Hashing', 'dr2': 'DR²',
@@ -70,35 +70,60 @@ allp = sorted(D['all'], key=lambda p: -year(p))  # stable: keeps CV order within
 sel_html = '\n'.join(pub_html(p, True) for p in selected)
 all_html = '\n'.join(pub_html(p, False) for p in allp)
 
-# Research experience: (real-robot clips assets/directions/<name>-<n>.mp4, made by _src/teasers/directions/make.py,
-# title, one sentence, selected publications shown as chips)
+# Research experience: one thesis sentence over two pillars. Each card: (clips, title, one sentence naming its papers
+# as [pub id], which become links to them, selected publications shown as chips). Clips are real-robot videos
+# assets/directions/<group>-<n>.mp4 made by _src/teasers/directions/make.py, given as (group, clip numbers or None for
+# all), played in this order. A paper spanning several directions is listed under each. Dexterous manipulation is
+# the testbed across the cards rather than a card of its own.
+THESIS = ('Robot foundation models are limited by two things: how much useful robot data they see, and whether what '
+          'they learn can be recombined. I work on both, with <b>data engines</b> that turn scalable sources into robot '
+          'demonstrations, and <b>structured skill representations</b> that compose into tasks never trained on, '
+          'validated on multiple real robots, many of them dexterous.')
 DIRECTIONS = [
-    ('data', 'Robot Data Engines',
-     'Generating and curating training data for robot foundation models (VLA, WAM) from simulation, human videos, '
-     'video world models, and agentic pipelines.',
-     ['dexscaleagent', 'ethogram', 'egoengine', 'dreamrehearse', 'ot-sim2real', 'invar']),
-    ('dexterity', 'Dexterous Manipulation',
-     'Training and deploying multi-fingered manipulation policies on real hardware from heterogeneous data sources.',
-     ['dexscaleagent', 'ethogram', 'egoengine', 'invar', 'dreamrehearse']),
-    ('human', 'Learning from Human Data',
-     'Leveraging egocentric human videos via retargeting, pretraining, co-training, and composable motion priors '
-     'to transfer skills across diverse robot embodiments.',
-     ['egoengine', 'egomimic', 'human2any']),
-    ('composition', 'Compositional Generalization',
-     'Designing spatiotemporally structured skill representations and compositional learning paradigms to generalize '
-     'across novel long-horizon tasks.',
-     ['league', 'nod', 'human2any', 'lilovla', 'cont']),
+    ([('dexterity', None), ('data', None)],
+     'Robot Data Engines',
+     'Where robot data comes from: generating demonstrations from agentic simulation pipelines '
+     '([dexscaleagent], [ethogram]), egocentric human videos ([egoengine]), and video world models '
+     '([dreamrehearse]), then curating the training data ([gensim]) for dexterous robot policies and '
+     'foundation models (WAM, VLA) so data scales beyond teleoperation.',
+     ['dexscaleagent', 'ethogram', 'egoengine', 'dreamrehearse', 'gensim']),
+    ([('human', None)],
+     'Learning from Human Data',
+     'From fine-grained human action understanding ([vidcap]) to using egocentric human videos as robot training '
+     'signal: co-training policies across human and robot data ([egomimic]), converting them into dexterous '
+     'demonstrations ([egoengine]), and learning object-centric interaction priors that transfer across embodiments '
+     'without robot demonstrations ([human2any]).',
+     ['egomimic', 'egoengine', 'human2any', 'vidcap']),
+    ([('representation', None)],
+     'Representation Learning',
+     'Generalizable representations bridging perception and robot learning: domain-randomized visual features for '
+     'zero-shot sim-to-real ([invar]), aligned sim-real feature spaces for OOD generalization '
+     '([ot-sim2real]), adaptive cost volumes for efficient stereo ([ucsnet]), shape-transferable neural object '
+     'descriptors ([nod]), and convolutional density fields for granular dynamics sim-to-real ([field]).',
+     ['invar', 'ot-sim2real', 'ucsnet', 'nod', 'field']),
+    ([('composition', None)],
+     'Compositional Generalization',
+     'Frameworks for scalable, long-horizon skill composition: continual skill growth '
+     '([league]), automated via LLM-generated abstractions and rewards ([cont]), motion adaptation ([nod]), '
+     'foundation model chaining ([lilovla]), and interaction priors from human videos '
+     '([human2any]), for generalizing across novel task orders, scene layouts, and embodiments.',
+     ['league', 'cont', 'nod', 'lilovla', 'human2any']),
 ]
 ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{}"/></svg>'
 
-def card_media(name):
-    """The card's clips played in turn in one video (the script below swaps the source), arrows when there are several.
-    A <n>-human / <n>-robot pair plays the robot clip under the human one, which shows left of a moving cut."""
+def group_clips(name, keep):
+    """A clip group's files in order, each [robot] or [robot, human] for a pair, only the numbers in keep if given."""
     clips = {}
     for f in glob.glob(f'{SITE}/assets/directions/{name}-*.mp4'):
         n, side = re.fullmatch(rf'{name}-(\d+)(?:-(human|robot))?\.mp4', os.path.basename(f)).groups()
-        clips.setdefault(int(n), {})[side] = versioned(os.path.relpath(f, SITE))
-    clips = [[c[None]] if None in c else [c['robot'], c['human']] for _, c in sorted(clips.items())]
+        if keep is None or int(n) in keep:
+            clips.setdefault(int(n), {})[side] = versioned(os.path.relpath(f, SITE))
+    return [[c[None]] if None in c else [c['robot'], c['human']] for _, c in sorted(clips.items())]
+
+def card_media(groups):
+    """The card's clips played in turn in one video (the script below swaps the source), arrows when there are several.
+    A <n>-human / <n>-robot pair plays the robot clip under the human one, which shows left of a moving cut."""
+    clips = [c for name, keep in groups for c in group_clips(name, keep)]
     first = clips[0]
     human = f' src="{first[1]}" autoplay' if len(first) > 1 else ''
     out = [f'<video class="robot" src="{first[0]}" autoplay muted playsinline aria-hidden="true"></video>',
@@ -140,12 +165,52 @@ document.querySelectorAll('.direction-media').forEach(m => {
 });
 </script>"""
 
+def pub_name(pid, cls=''):
+    """A publication's short name, linking to it in the selected list; one not listed there links to its project page
+    (else its first link) in a new tab, and is plain text if it has no links."""
+    attr = f' class="{cls}"' if cls else ''
+    if pid in D['selected']:
+        return f'<a{attr} href="#pub-{pid}">{html.escape(SHORT[pid])}</a>'
+    links = dict(BY_ID[pid]['links'])
+    url = links.get('project') or next(iter(links.values()), None)
+    if url:
+        return f'<a{attr} href="{html.escape(url)}" target="_blank" rel="noopener">{html.escape(SHORT[pid])}</a>'
+    return f'<span{attr}>{html.escape(SHORT[pid])}</span>'
+
+def pub_line(pid):
+    """A card's publication on one row: its name, its venue, then its recognitions styled as in the publication list,
+    the main venue's award first, then the workshop ones (best paper, oral, spotlight), repeats counted."""
+    (v0, a0), extra = BY_ID[pid]['venues'][0], BY_ID[pid]['venues'][1:]
+    status = ' status' if v0 == 'In Submission' else ''
+    awards = [award_html(re.sub(r' presentation$', '', a0.partition(',')[0]), v0)] if a0 else []
+    ws = [re.sub(r' presentation$', '', a).capitalize() if 'presentation' in a else a for v, a in extra if a]
+    for a in dict.fromkeys(ws):
+        n = ws.count(a)
+        awards.append(award_html(f'{n}× Workshop {a}' if n > 1 else f'Workshop {a}', 'Workshop'))
+    return (f'<li>{pub_name(pid)} <span class="venue-main{status}">{html.escape(v0)}</span>'
+            f'{"".join(awards)}</li>')
+
+def named(text):
+    """A card sentence with each [pub id] turned into a chip linking to that publication, as under the card. In a
+    parenthesized group the opening parenthesis stays with the first chip and the closing one with the last, so no
+    line starts with a parenthesis; the group may still break between chips."""
+    chip = lambda pid: pub_name(pid, 'chip')
+    def group(m):
+        ids = re.findall(r'\[([\w-]+)\]', m[1])
+        if len(ids) == 1:
+            return f'<span class="nowrap">({chip(ids[0])})</span>'
+        mid = ''.join(f', {chip(k)}' for k in ids[1:-1])
+        return f'<span class="nowrap">({chip(ids[0])}</span>{mid}, <span class="nowrap">{chip(ids[-1])})</span>'
+    text = html.escape(text)
+    text = re.sub(r'\((\[[\w-]+\](?:, \[[\w-]+\])*)\)', group, text)
+    return re.sub(r'\[([\w-]+)\]', lambda m: chip(m[1]), text)
+
 directions_html = '\n'.join(f'''<article class="direction">
   {card_media(video)}
   <div class="direction-body">
     <h3>{title}</h3>
-    <p>{html.escape(text)}</p>
-    <div class="direction-pubs">{''.join(f'<a class="chip" href="#pub-{p}">{html.escape(SHORT[p])}</a>' for p in pubs)}</div>
+    <p>{named(text)}</p>
+    <ul class="direction-pubs">{''.join(pub_line(p) for p in pubs)}</ul>
   </div>
 </article>''' for video, title, text, pubs in DIRECTIONS)
 
@@ -233,6 +298,7 @@ page = f'''<!doctype html>
 
 <section id="research">
   <h2>Research Experience</h2>
+  <p class="thesis">{THESIS}</p>
   <div class="directions">
 {directions_html}
   </div>
