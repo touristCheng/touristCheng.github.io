@@ -1,31 +1,34 @@
-"""The Representation Learning card's sim-and-real alignment clip: a small, real run of the paper's idea (Generalizable
-Domain Adaptation for Sim-and-Real Policy Co-Training) in a 2-D latent space, drawn as it trains. 1280x720, 30 fps.
+"""The Representation Learning card's sim-and-real alignment clip: a small, real run of the paper's method (Generalizable
+Domain Adaptation for Sim-and-Real Policy Co-Training, arXiv 2509.18631), its latent drawn with t-SNE as it trains, after
+the paper's Fig. 4(a): each demo is a strand; co-training keeps the sim and real strands apart, OT alignment lays each
+real strand along the sim demos that pass through the same states. 1280x720, 30 fps.
 
-The samples are the paper's own demos: the Stack task's first frames from its project page video demo_dist.mp4
-(simulation above, real below), 44 simulated and 25 real demos. A demo's state is where its red cube sits relative
-to the green block, measured from the frame (the two cameras differ, so in green-block widths); the simulated demos
-spread wider than the real ones, as in the paper. Each point is drawn as its demo's frame. The encoder's input is a
-stand-in for the image: features of that state, mixed by an appearance rotation and shifted in the real domain, plus
-a domain cue (texture, lighting). One shared encoder f maps it to an 8-D z, drawn in 2-D. Both panels start from the same encoder and train with
-behaviour cloning on sim and real data (an action head on z); the right one adds the paper's unbalanced optimal
-transport loss on the joint (z, state) cost (the paper uses proprioception as the state; at a demo's first frame the
-arm is at home, so here the state is the cube's position), its plan solved by POT's Sinkhorn each step. Left: the
-co-training baseline keeps the domains apart. Right: real samples settle onto the matching part of the sim
-distribution, the plan's strongest couplings drawn as lines; the sim states real data never covers are left
-unmatched rather than forced, which is what the unbalanced relaxation allows.
+Demos: the Stack task's first frames on the project page (demo_dist.mp4; simulation above, real below) give where the red
+cube sits relative to the green block, 43-44 simulated and 25 real layouts, in green-block widths. The rest is made up to stand in
+for data the page does not have: the simulated layouts are resampled to 1000 (the paper too has far more simulated
+demos), each demo is a scripted pick-and-place path to its layout, each real one with its own style (arc, height, speed)
+and each simulated one with a real demo's style, slightly changed, as MimicGen makes them. The state x is the
+end-effector position and gripper. The observation is a random nonlinear picture of the scene, through a different random
+view, and shifted, in the real domain.
+
+Training is the paper's: one encoder o -> z, a head (z, x) -> action trained by behaviour cloning on both domains
+(co-training ratio 0.9), and on the right also the unbalanced OT loss, its cost |z - z'|^2 + |x - x'|^2 on batches drawn from
+demo pairs close in DTW distance, near the DTW-matched steps. Both panels start from the same encoder. The t-SNE of each
+training snapshot starts from its neighbour's, back from the end for OT and on from the shared start for co-training.
 
 usage: python3 ot_align.py <demo_dist.mp4> <sim rollout> <real rollout> <out.mp4>, from
 https://ot-sim2real.github.io/static/videos/: sim2real/demo_dist.mp4, sim2sim_img/viewpoint/ID/ours.mp4 (its
-first task is Stack, in the source domain's look) and sim2real/ours/stack_reset_ours.mp4
-(needs POT: pip install pot)
+first task is Stack, in the source domain's look) and sim2real/ours/stack_reset_ours.mp4. About 3 min.
 """
 import math, os, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 import cv2
+import numba
 import numpy as np
-import warnings
-import ot
-warnings.filterwarnings('ignore', module='ot')
+import torch
 from PIL import Image, ImageDraw, ImageFont
+from scipy.interpolate import PchipInterpolator
+from scipy.optimize import linear_sum_assignment
 
 DEMOS, SIM_ROLL, REAL_ROLL, OUT = sys.argv[1:5]
 W, H, FPS, SS = 1280, 720, 30, 2
@@ -33,6 +36,8 @@ BG = (250, 250, 250)
 INK = (90, 90, 96)
 SIM_C, REAL_C = (66, 120, 214), (222, 70, 60)        # RGB, as the paper's t-SNE figure: source blue, target red
 FONT = '/System/Library/Fonts/Helvetica.ttc'
+DEV = 'mps' if torch.backends.mps.is_available() else 'cpu'
+torch.set_num_threads(3)
 rng = np.random.default_rng(0)
 
 # ---------------------------------------------------------------- data
@@ -68,25 +73,253 @@ def load_demos(path):
     return {d: (np.array(q), th) for d, (q, th) in out.items()}
 
 
-DEMO = load_demos(DEMOS)
-Q_ALL = np.concatenate([DEMO['sim'][0], DEMO['real'][0]])
-QM, QS = Q_ALL.mean(0), Q_ALL.std(0)
+D = {d: q for d, (q, _) in load_demos(DEMOS).items()}
+print(len(D['sim']), 'sim and', len(D['real']), 'real layouts measured')
+STD = np.concatenate([D['sim'], D['real']]).std(0)
+CUBE = {d: D[d] / STD for d in ('sim', 'real')}
+N_SIM, T, STYLE = 1000, 150, 2.0                      # simulated demos, steps in a demo, how much demos' styles differ
+extra = N_SIM - len(CUBE['sim'])
+CUBE['sim'] = np.concatenate([CUBE['sim'], CUBE['sim'][rng.integers(len(CUBE['sim']), size=extra)] + rng.normal(0, 0.3, (extra, 2))])
+STY = {'real': rng.normal(0, 1, (len(CUBE['real']), 5))}
+STY['sim'] = STY['real'][rng.integers(len(CUBE['real']), size=N_SIM)] + rng.normal(0, 0.03, (N_SIM, 5))
+MID = np.concatenate([CUBE['sim'], CUBE['real']]).mean(0)
 
 
-LEVELS = np.linspace(0, 1, 5)                         # the points of each demo along its execution: progress 0..1
+def demo(c, style):
+    """a pick-and-place path, T steps at an even pace: end effector (3), gripper (1 open), cube (3); the green block at 0"""
+    a, b, h1, h2, sp = style * STYLE
+    c3 = np.r_[c, 0.0]
+    home = np.r_[MID * 0.5 + [a, b], 2.4 + 0.5 * h1]
+    above = np.r_[c + [0.35 * a, 0.35 * b], 1.1 + 0.4 * h1]
+    lift = np.r_[c + [-0.3 * b, 0.3 * a], 1.3 + 0.6 * h2]
+    carry = np.r_[c / 2 + [-0.8 * b, 0.8 * a], 1.8 + 0.7 * h2]
+    over, place = np.r_[0.3 * a, 0.3 * b, 1.3 + 0.4 * h1], np.r_[0, 0, 0.5]
+    away = np.r_[0.7 * b, -0.7 * a, 1.7 + 0.5 * h1]
+    way = np.array([home, (home + above) / 2 + [0.4 * b, -0.4 * a, 0.1], above, c3, lift, carry, over, place, away])
+    along = np.r_[0, np.cumsum(np.sqrt((np.diff(way, axis=0) ** 2).sum(1)))]
+    u = np.linspace(0, 1, T) ** math.exp(0.15 * sp) * along[-1]
+    p = PchipInterpolator(along, way)(u)
+    grip = 1 - np.clip((u - along[3] + 0.1) / 0.3, 0, 1) + np.clip((u - along[7] + 0.1) / 0.3, 0, 1)
+    cube = np.where((u < along[3])[:, None], c3, np.where((u < along[7])[:, None], p, place))
+    return np.concatenate([p, grip[:, None], cube], 1)
 
-# the two rollouts' frames at a given progress: (progress, seconds) at start, reach, grasp, lift, place, done
-SIM_T = [(0, 0.0), (0.3, 0.4), (0.45, 0.6), (0.6, 0.8), (0.85, 0.92), (1, 0.98)]
-REAL_T = [(0, 0.0), (0.3, 1.5), (0.45, 2.5), (0.6, 4.0), (0.85, 6.0), (1, 6.8)]
+
+Q = {d: np.stack([demo(c, s) for c, s in zip(CUBE[d], STY[d])]) for d in CUBE}
+FREQ, PHASE = rng.normal(0, 0.55, (7, 40)), rng.uniform(0, 6.28, 40)
+VIEW = {'sim': rng.normal(0, 1, (47, 64)) / 7, 'real': rng.normal(0, 1, (47, 64)) / 7}
+
+
+def observe(q, d):
+    o = np.concatenate([q, np.sin(q @ FREQ + PHASE)], -1) @ VIEW[d] + (np.linspace(-1, 1, 64) if d == 'real' else 0)
+    return torch.tensor(o + rng.normal(0, 0.01, o.shape), dtype=torch.float32)
+
+
+O = {d: observe(Q[d], d) for d in Q}
+XN = {d: np.concatenate([Q[d][..., :3], 2 * Q[d][..., 3:4]], -1) for d in Q}      # the state: end effector, gripper
+X = {d: torch.tensor(v, dtype=torch.float32) for d, v in XN.items()}
+A = {d: torch.tensor(np.diff(Q[d][..., :4], axis=1, append=Q[d][:, -1:, :4]) / 0.15, dtype=torch.float32) for d in Q}
+
+
+@numba.njit
+def dtw(a, b):
+    """normalized DTW distance, and for each step of a its matched step of b"""
+    n, m = len(a), len(b)
+    E = np.full((n + 1, m + 1), 1e9)
+    E[0, 0] = 0
+    for i in range(n):
+        for j in range(m):
+            c = 0.0
+            for k in range(a.shape[1]):
+                c += (a[i, k] - b[j, k]) ** 2
+            E[i + 1, j + 1] = c ** 0.5 + min(E[i, j], E[i, j + 1], E[i + 1, j])
+    M = np.zeros(n, np.int64)
+    i, j = n, m
+    while i > 0 and j > 0:
+        M[i - 1] = j - 1
+        d, u, l = E[i - 1, j - 1], E[i - 1, j], E[i, j - 1]
+        if d <= u and d <= l:
+            i, j = i - 1, j - 1
+        elif u <= l:
+            i -= 1
+        else:
+            j -= 1
+    return E[n, m] / max(n, m), M
+
+
+R_ = [[dtw(a, b) for b in XN['real']] for a in XN['sim']]
+DIST, MATCH = np.array([[r[0] for r in v] for v in R_]), np.array([[r[1] for r in v] for v in R_])
+PAIR_P = 1 / (1 + np.exp(5 * (DIST / np.median(DIST.min(0)) - 0.01)))       # the paper's softplus weights, on our scale
+PAIR_P /= PAIR_P.sum()
+
+
+def choose(n, more):
+    """the demos drawn: n real ones that differ, the sim demo matched to each, and a few sim demos far from any real one"""
+    a, b = linear_sum_assignment(DIST)
+    ok = list(np.argsort(DIST[a, b])[:20])
+    pick = [ok[0]]
+    while len(pick) < n:
+        pick.append(max((k for k in ok if k not in pick), key=lambda k: min(np.linalg.norm(XN['real'][b[k]] - XN['real'][b[p]]) for p in pick)))
+    sim = [int(a[k]) for k in pick]
+    return sim + [int(i) for i in np.argsort(-DIST.min(1)) if i not in sim][:more], [int(b[k]) for k in pick]
+
+
+SHOW_S, SHOW_R = choose(7, 3)
+
+# ---------------------------------------------------------------- training
+ZD, STEPS, LAM, REG, REG_M, WINDOW = 16, 2500, 20.0, 0.002, 0.05, 10
+N_SNAP = 64
+SNAPS = sorted({int(round(STEPS * (k / (N_SNAP - 1)) ** 2.2)) for k in range(N_SNAP)})       # most early, where most moves
+
+
+class Net(torch.nn.Module):
+    def __init__(self, g):
+        super().__init__()
+        L, G = torch.nn.Linear, torch.nn.GELU
+        self.enc = torch.nn.Sequential(L(64, 128), G(), L(128, 128), G(), L(128, ZD))
+        self.head = torch.nn.Sequential(L(ZD + 4, 96), G(), L(96, 4))
+        for p in self.parameters():                   # torch's default init, from a generator of our own
+            bound = 1 / math.sqrt(p.shape[-1])
+            p.data.uniform_(-bound, bound, generator=g)
+
+    def z(self, o):
+        return torch.nn.functional.layer_norm(self.enc(o), (ZD,))
+
+
+def uot(C, reg=REG, reg_m=REG_M, iters=60):
+    """the entropic unbalanced OT plan (KL-relaxed uniform marginals), cost over its maximum"""
+    C = C.double()
+    K = torch.exp(-C / C.max() / reg) + 1e-300
+    a, b, f = 1 / C.shape[0], 1 / C.shape[1], reg_m / (reg_m + reg)
+    u, v = torch.ones(C.shape[0], dtype=C.dtype), torch.ones(C.shape[1], dtype=C.dtype)
+    for _ in range(iters):
+        u = (a / (K @ v)) ** f
+        v = (b / (K.T @ u)) ** f
+    return (u[:, None] * K * v[None]).float()
+
+
+def cost(zs, zt, xs, xt):
+    return torch.cdist(zs, zt) ** 2 / ZD + torch.cdist(xs, xt) ** 2
+
+
+def train(use_ot):
+    net = Net(torch.Generator().manual_seed(1))
+    r = np.random.default_rng(3)
+    opt = torch.optim.Adam(net.parameters(), 1e-3)
+    sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, STEPS, 5e-5)
+    snaps = []
+    for t in range(STEPS + 1):
+        if t in SNAPS:
+            with torch.no_grad():
+                snaps.append((net.z(O['sim'][SHOW_S]).reshape(-1, ZD), net.z(O['real'][SHOW_R]).reshape(-1, ZD)))
+        if t == STEPS:
+            break
+        loss = 0
+        for d, w, n in (('sim', 0.9, 230), ('real', 0.1, 64)):
+            i, k = r.integers(len(O[d]), size=n), r.integers(T, size=n)
+            loss = loss + w * ((net.head(torch.cat([net.z(O[d][i, k]), X[d][i, k]], -1)) - A[d][i, k]) ** 2).mean()
+        if use_ot:
+            i, j = (np.repeat(v, 8) for v in np.unravel_index(r.choice(PAIR_P.size, 16, p=PAIR_P.ravel()), PAIR_P.shape))
+            ks = r.integers(T, size=128)
+            kt = np.clip(MATCH[i, j, ks] + r.integers(-WINDOW, WINDOW + 1, size=128), 0, T - 1)
+            C = cost(net.z(O['sim'][i, ks]), net.z(O['real'][j, kt]), X['sim'][i, ks], X['real'][j, kt])
+            loss = loss + LAM * (uot(C.detach()) * C).sum()
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        sch.step()
+    return snaps
+
+
+with ThreadPoolExecutor(2) as pool:
+    SN_CO, SN_OT = pool.map(train, (False, True))
+NS = len(SHOW_S) * T
+assert torch.equal(SN_CO[0][0], SN_OT[0][0]) and torch.equal(SN_CO[0][1], SN_OT[0][1])
+for name, sn in (('start', SN_CO[0]), ('co-training', SN_CO[-1]), ('OT', SN_OT[-1])):
+    d = torch.cdist(sn[1], torch.cat(sn))
+    near = d.topk(26, largest=False)[1][:, 1:]
+    step = (sn[1].reshape(-1, T, ZD).diff(dim=1) ** 2).sum(-1).sqrt().mean()
+    print(f'{name}: {float((near < NS).float().mean()):.2f} of a real sample\'s 25 nearest are sim; '
+          f'nearest sim sample {float(d[:, :NS].min(1)[0].mean() / step):.1f} steps away')
+
+
+# ---------------------------------------------------------------- t-SNE
+def affinities(z, perp=25):
+    d = torch.cdist(z.double(), z.double()) ** 2
+    n = len(z)
+    d.fill_diagonal_(1e9)
+    dm = d.min(1, keepdim=True)[0]
+    lo, hi, b = torch.zeros(n, 1).double(), torch.full((n, 1), math.inf).double(), 1 / (d.median(1, keepdim=True)[0] + 1e-9)
+    for _ in range(50):
+        p = torch.exp(-(d - dm) * b)
+        p = p / p.sum(1, keepdim=True)
+        up = -(p * torch.log(p + 1e-30)).sum(1, keepdim=True) > math.log(perp)
+        lo, hi = torch.where(up, b, lo), torch.where(up, hi, b)
+        b = torch.where(torch.isinf(hi), b * 2, (lo + hi) / 2)
+    return ((p + p.T) / (2 * n)).clamp_min(1e-12).float().to(DEV)
+
+
+def descend(P, Y, iters, exaggerate=1.0, mom=0.8, lr=None):
+    n = len(P)
+    lr, P, off = lr or n / 4, P * exaggerate, 1 - torch.eye(n, device=DEV)
+    V, G = torch.zeros_like(Y), torch.ones_like(Y)
+    for _ in range(iters):
+        s = (Y * Y).sum(1, keepdim=True)
+        q = off / (1 + s + s.T - 2 * Y @ Y.T)
+        w = (P - q / q.sum()) * q
+        g = 4 * (w.sum(1, keepdim=True) * Y - w @ Y)
+        G = torch.where((g * V) < 0, G + 0.2, G * 0.8).clamp(min=0.01)
+        V = mom * V - lr * G * g
+        Y = Y + V
+        Y = Y - Y.mean(0)
+    return Y
+
+
+def layouts(ps, Y, iters=80):
+    out = []
+    for P in ps:
+        Y = descend(P, Y, iters)
+        out.append(Y.cpu().numpy())
+    return out
+
+
+with ThreadPoolExecutor(3) as pool:
+    P_OT = list(pool.map(lambda s: affinities(torch.cat(s)), SN_OT))
+    P_CO = list(pool.map(lambda s: affinities(torch.cat(s)), SN_CO))
+z = torch.cat(SN_OT[-1]).double().numpy()
+U, S_, _ = np.linalg.svd(z - z.mean(0), full_matrices=False)
+Y = torch.tensor(U[:, :2] * S_[:2] / (U[:, 0] * S_[0]).std() * 0.1, dtype=torch.float32, device=DEV)
+Y = descend(P_OT[-1], Y, 500, 12, 0.5)
+Y = descend(P_OT[-1], descend(P_OT[-1], Y, 300, 3), 700)
+Y_OT = layouts(P_OT[::-1], Y)[::-1]
+Y_CO = [Y_OT[0]] + layouts(P_CO[1:], torch.tensor(Y_OT[0], device=DEV))
+del P_OT, P_CO
+
+# the plan's strongest sim partner for every 6th real sample, at each snapshot
+XS, XT = X['sim'][SHOW_S].reshape(-1, 4), X['real'][SHOW_R].reshape(-1, 4)
+LINK_J = np.arange(3, len(XT), 6)
+LINKS = [uot(cost(zs, zt[LINK_J], XS, XT[LINK_J])).argmax(0).numpy() for zs, zt in SN_OT]
+if os.environ.get('OT_CACHE'):                        # for working on the drawing
+    np.savez(os.environ['OT_CACHE'], z=np.stack([torch.cat(s).numpy() for s in SN_OT]), co=np.array(Y_CO), ot=np.array(Y_OT), links=np.array(LINKS))
+
+
+# ---------------------------------------------------------------- drawing
+T_HOLD0, T_TRAIN, T_END = 1.0, 7.0, 10.5
+font = ImageFont.truetype(FONT, 30 * SS)
+font_s = ImageFont.truetype(FONT, 24 * SS)
+RECTS = [(14, 62, 616, 592), (650, 62, 616, 592)]
+TW, TH, BD = 138, 84, 3                               # a callout's frame and its domain-coloured border
 REAL_CROP = (600, 230, 1620, 850)                     # x0, y0, x1, y1: the workspace, clear of the captions
 
 
-def frame_at(path, anchors, s, crop=None, top=False):
-    t = np.interp(s, [a for a, _ in anchors], [b for _, b in anchors])
+def ease(u):
+    u = min(max(u, 0), 1)
+    return u * u * (3 - 2 * u)
+
+
+def frame_at(path, t, crop=None, top=False):
     cap = cv2.VideoCapture(path)
-    k = int(round(t * cap.get(cv2.CAP_PROP_FPS)))
     f = None
-    for _ in range(k + 1):                                # read through: seeking is unreliable in these files
+    for _ in range(int(round(t * cap.get(cv2.CAP_PROP_FPS))) + 1):       # read through: seeking is unreliable in these files
         ok, g = cap.read()
         if not ok:
             break
@@ -99,234 +332,6 @@ def frame_at(path, anchors, s, crop=None, top=False):
     return f[y0:y0 + ch, (w - cw) // 2:(w - cw) // 2 + cw]
 
 
-def feats(q):
-    s, x, y = q[:, 0], q[:, 1], q[:, 2]
-    return np.stack([s, x, y, np.sin(1.5 * s), x * y, s * x], 1)
-
-
-def action(q):
-    s, x, y = q[:, 0], q[:, 1], q[:, 2]
-    p = (s + 1) / 2 * math.pi                             # the action follows the progress; the cube nudges it
-    return np.stack([np.cos(p) + 0.15 * x, np.sin(p) - 0.1 * y], 1)
-
-
-th = math.radians(85)
-MIX = np.zeros((6, 6))
-for b, sg in ((0, 1), (2, -1), (4, 1)):
-    MIX[b:b + 2, b:b + 2] = [[math.cos(sg * th), -math.sin(sg * th)], [math.sin(sg * th), math.cos(sg * th)]]
-
-
-def domain(d, copies, jitter):
-    """encoder inputs, states and actions for a domain's demos: each demo repeated, its state jittered a little (the
-    later frames of a demo stay near its start), and once exactly, for drawing"""
-    xy = (DEMO[d][0] - QM) / QS
-    q0 = np.concatenate([np.concatenate([np.full((len(xy), 1), 2 * l - 1), xy], 1) for l in LEVELS])   # demo x level
-    q = np.concatenate([q0] + [q0 + rng.normal(0, jitter, q0.shape) for _ in range(copies)])
-    f = feats(q)
-    if d == 'real':
-        f = f @ MIX.T * 1.25 + 0.4                        # appearance: features mixed and shifted
-    cue = rng.normal([-2.0, 1.0] if d == 'real' else [2.0, 0.0], 0.15, (len(q), 2))   # texture / lighting
-    o = np.concatenate([f + rng.normal(0, 0.03, f.shape), cue], 1)
-    return o, q, action(q), len(q0)   # the first len(q0) rows: every demo at every level, as drawn
-
-
-O_SIM, X_SIM, A_SIM, N_SIM = domain('sim', 8, 0.08)
-O_REAL, X_REAL, A_REAL, N_REAL = domain('real', 2, 0.08)
-print(len(DEMO['sim'][0]), 'sim demos,', len(DEMO['real'][0]), 'real demos;', len(LEVELS), 'points each')
-
-# ---------------------------------------------------------------- model: encoder o -> z, action head z -> a
-ZD = 8   # latent size; drawn through a fixed 2-D PCA projection of each run's final latent
-def init():
-    g = np.random.default_rng(1)
-    return {'W1': g.normal(0, 0.6, (8, 32)), 'b1': np.zeros(32), 'W2': g.normal(0, 0.35, (32, ZD)), 'b2': np.zeros(ZD),
-            'V1': g.normal(0, 0.5, (ZD, 32)), 'c1': np.zeros(32), 'V2': g.normal(0, 0.2, (32, 2)), 'c2': np.zeros(2)}
-
-
-def encode(p, o):
-    h = np.tanh(o @ p['W1'] + p['b1'])
-    return h @ p['W2'] + p['b2'], h
-
-
-def head(p, z):
-    g = np.tanh(z @ p['V1'] + p['c1'])
-    return g @ p['V2'] + p['c2'], g
-
-
-STATE_W = np.array([4.0, 1.0, 1.0])                   # progress counts more than the cube's position
-
-
-def uot_plan(zs, xs, zt, xt, a1=1.0, a2=4.0):
-    C = a1 * ot.dist(zs, zt) + a2 * ot.dist(xs * STATE_W, xt * STATE_W)
-    scale = C.max()
-    P = ot.unbalanced.sinkhorn_unbalanced(np.full(len(zs), 1 / len(zs)), np.full(len(zt), 1 / len(zt)), C / scale,
-                                          reg=0.03, reg_m=0.3, method='sinkhorn_stabilized', numItermax=2000)
-    return P, a1
-
-
-def step_grads(p, use_ot, bs=192):
-    i = rng.choice(len(O_SIM), bs, replace=False)
-    o = np.concatenate([O_SIM[i], O_REAL]); a = np.concatenate([A_SIM[i], A_REAL])
-    w = np.concatenate([np.full(bs, 1.0), np.full(len(O_REAL), 3.0 * 48 / len(O_REAL) * 3)])   # the real demos weighted up, as co-training does
-    z, h = encode(p, o)
-    ah, g = head(p, z)
-    err = (ah - a) * w[:, None] / w.sum()
-    G = {'V2': g.T @ err, 'c2': err.sum(0)}
-    dg = err @ p['V2'].T * (1 - g ** 2)
-    G['V1'], G['c1'] = z.T @ dg, dg.sum(0)
-    dz = dg @ p['V1'].T + 2e-3 * z / len(z)                # a little weight on |z| keeps the scale put
-    loss_ot = 0.0
-    if use_ot:
-        zs, zt = z[:bs], z[bs:]
-        P, a1 = uot_plan(zs, X_SIM[i], zt, X_REAL)
-        lam = 12.0
-        diff = zs[:, None, :] - zt[None, :, :]
-        dz[:bs] += lam * 2 * a1 * (P[:, :, None] * diff).sum(1)
-        dz[bs:] -= lam * 2 * a1 * (P[:, :, None] * diff).sum(0)
-        loss_ot = float((P * (diff ** 2).sum(2)).sum())
-    G['W2'], G['b2'] = h.T @ dz, dz.sum(0)
-    dh = dz @ p['W2'].T * (1 - h ** 2)
-    G['W1'], G['b1'] = o.T @ dh, dh.sum(0)
-    return G, loss_ot
-
-
-def train(use_ot, steps=500, lr=0.01):
-    p = init()
-    m = {k: np.zeros_like(v) for k, v in p.items()}
-    v = {k: np.zeros_like(x) for k, x in p.items()}
-    snaps, losses = [], []
-    for t in range(steps + 1):
-        snaps.append((encode(p, O_SIM[:N_SIM])[0], encode(p, O_REAL[:N_REAL])[0]))   # the demos as they are
-        if t == steps:
-            break
-        G, l = step_grads(p, use_ot)
-        losses.append(l)
-        for k in p:   # Adam
-            m[k] = 0.9 * m[k] + 0.1 * G[k]
-            v[k] = 0.999 * v[k] + 0.001 * G[k] ** 2
-            p[k] -= lr * (m[k] / (1 - 0.9 ** (t + 1))) / (np.sqrt(v[k] / (1 - 0.999 ** (t + 1))) + 1e-8)
-    return snaps, losses
-
-
-def ease(u):
-    u = min(max(u, 0), 1)
-    return u * u * (3 - 2 * u)
-
-
-SN_CO, _ = train(False)
-SN_OT, LOSS = train(True)
-
-
-def basis(zs, zt):
-    """a 2-D view of the latent: across, the direction from the sim mean to the real mean (where the domains differ
-    most), up, the main spread of the rest"""
-    allz = np.concatenate([zs, zt])
-    mu = allz.mean(0)
-    d = zt.mean(0) - zs.mean(0)
-    d /= np.linalg.norm(d)
-    rest = (allz - mu) - np.outer((allz - mu) @ d, d)
-    _, _, vt = np.linalg.svd(rest, full_matrices=False)
-    return mu, np.stack([d, vt[0]], 1)
-
-
-def pca(zs, zt):
-    """the main spread, turned in its plane so progress runs top (start) to bottom (end), as the callouts do"""
-    allz = np.concatenate([zs, zt])
-    mu = allz.mean(0)
-    _, _, vt = np.linalg.svd(allz - mu, full_matrices=False)
-    B = vt[:2].T
-    Y = (allz - mu) @ B
-    prog = np.concatenate([X_SIM[:N_SIM, 0], X_REAL[:N_REAL, 0]])
-    g = np.linalg.lstsq(Y, prog - prog.mean(), rcond=None)[0]   # the direction progress grows along
-    a = math.atan2(g[1], g[0]) + math.pi / 2                    # turn it to point down (y up is the screen's top)
-    R = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
-    return mu, B @ R
-
-
-def project2(sn):
-    """keep the latent for the plan, add a 2-D view of it for drawing: the first step's view (across, where the
-    domains differ; the same for both runs, which share their start) turning into the last step's main spread"""
-    mu0, B0 = basis(*sn[0])
-    mu1, B1 = pca(*sn[-1])
-    B1 = B1 * np.sign((B0 * B1).sum(0))
-    out = []
-    for k, (zs_, zt_) in enumerate(sn):
-        u = ease(k / (len(sn) - 1) * 1.6)
-        B, _ = np.linalg.qr(B0 * (1 - u) + B1 * u)
-        B = B * np.sign((B * (B0 * (1 - u) + B1 * u)).sum(0))
-        mu = mu0 * (1 - u) + mu1 * u
-        out.append((zs_, zt_, (zs_ - mu) @ B, (zt_ - mu) @ B))
-    return out
-
-
-def gap(sn):
-    """how far real samples sit from sim ones: the mean distance to the nearest sim sample, over the sim spread"""
-    zs, zt = sn[-1]
-    return float(np.sqrt(ot.dist(zt, zs)).min(1).mean() / np.sqrt(((zs - zs.mean(0)) ** 2).sum(1)).mean())
-
-
-print('real-to-sim gap: co-training %.3f, OT %.3f' % (gap(SN_CO), gap(SN_OT)))
-SN_CO, SN_OT = project2(SN_CO), project2(SN_OT)
-STEPS = len(SN_OT) - 1
-print('trained', STEPS, 'steps; final OT loss', LOSS[-1])
-
-# ---------------------------------------------------------------- drawing
-T_HOLD0, T_TRAIN, T_END = 1.2, 7.0, 10.5
-font = ImageFont.truetype(FONT, 30 * SS)
-font_s = ImageFont.truetype(FONT, 24 * SS)
-PANELS = [((14, 70, 616, 570), 'co-training', SN_CO, False), ((650, 70, 616, 570), 'OT alignment (ours)', SN_OT, True)]
-
-
-def view(zs, zt):
-    allz = np.concatenate([zs, zt])
-    lo, hi = allz.min(0), allz.max(0)
-    c, span = (lo + hi) / 2, (hi - lo).max() * 1.1 + 1e-6
-    return c, span
-
-
-views = {id(sn): [view(s[2], s[3]) for s in sn] for _, _, sn, _ in PANELS}
-for k, vs in views.items():   # smooth the framing so the camera glides rather than jumps
-    c = np.array([v[0] for v in vs]); s = np.array([v[1] for v in vs])
-    for i in range(1, len(vs)):
-        c[i] = 0.9 * c[i - 1] + 0.1 * c[i]; s[i] = 0.9 * s[i - 1] + 0.1 * s[i]
-    views[k] = list(zip(c, s))
-
-
-def lerp_snap(sn, f):
-    i = min(int(f), len(sn) - 2); u = f - i
-    return [a * (1 - u) + b * u for a, b in zip(sn[i], sn[i + 1])]
-
-
-TW, TH, BD = 164, 100, 3                               # a callout's frame and its domain-coloured border
-CROP = (22, 4, 214, 120)                               # x0, y0, x1, y1 in a tile: the table area with the blocks
-SIDE = TW + 2 * BD + 18                                # callout columns either side of a panel's points
-CALL_Y = (0.15, 0.5, 0.85)                             # the callouts' rows, as fractions of the panel height
-
-
-def to_px(z, rect, c, span):
-    x, y, w, h = rect
-    x, w = x + SIDE, w - 2 * SIDE                          # the points sit between the callout columns
-    sc = min(w, h - 40) / span
-    return np.stack([x + w / 2 + (z[:, 0] - c[0]) * sc, y + h / 2 - (z[:, 1] - c[1]) * sc], 1) * SS
-
-
-CALL_LEVELS = (0, 2, 4)                                # callouts at the start, mid-way (grasping) and the end
-
-
-def pick_pairs():
-    """for each callout level, the real demo nearest the middle of the real cube positions at that level, and the
-    sim point nearest it in state; with the two rollouts' frames at that progress"""
-    qr, qs = X_REAL[:N_REAL], X_SIM[:N_SIM]
-    nr = len(DEMO['real'][0])
-    centre = int(np.argmin(((qr[:nr, 1:] - qr[:nr, 1:].mean(0)) ** 2).sum(1)))
-    out = []
-    for l in CALL_LEVELS:
-        j = l * nr + centre
-        i = int(np.argmin(((qs - qr[j]) ** 2).sum(1)))
-        out.append((i, j, framed(frame_at(SIM_ROLL, SIM_T, LEVELS[l], top=True), SIM_C),
-                    framed(frame_at(REAL_ROLL, REAL_T, LEVELS[l], REAL_CROP), REAL_C)))
-    return out
-
-
 def framed(img, col):
     t = np.empty(((TH + 2 * BD) * SS, (TW + 2 * BD) * SS, 3), np.uint8)
     t[:] = col[::-1]
@@ -334,86 +339,139 @@ def framed(img, col):
     return t
 
 
-PAIRS = pick_pairs()
-DRAW_ORDER = np.random.default_rng(5).permutation(N_SIM + N_REAL)
+# callouts in the panels' corners: the rollouts' frames at the grasp (above) and the release (below), led to those steps of one
+# real demo and of the sim demo matched to it
+def events(d, i):
+    g = Q[d][i][:, 3]
+    a = int(np.argmax(g < 0.5))
+    return a, a + int(np.argmax(g[a:] > 0.5))
+
+
+def framing(ys):
+    """centre and half-size of the points, smoothed over the snapshots so the camera glides"""
+    c = np.array([(y.min(0) + y.max(0)) / 2 for y in ys])
+    r = np.array([np.sqrt(((y - m) ** 2).sum(1)).max() for y, m in zip(ys, c)])
+    k = np.exp(-0.5 * (np.arange(-9, 10) / 4) ** 2)
+    sm = lambda v: np.convolve(np.pad(v, 9, 'edge'), k / k.sum(), 'valid')
+    return np.stack([sm(c[:, 0]), sm(c[:, 1])], 1), np.maximum(sm(r), r * 0.97)
+
+
+def place(y, c, r):
+    """panel pixels of points y in the view centred at c with half-size r"""
+    w, h = RECTS[0][2:]
+    return (y - c) * ((h / 2 - 12) * 0.94 / r) * [1, -1] + [w / 2, h / 2]
+
+
+ANCHORS = {(side, row): np.array([(TW + 2 * BD) if side == 0 else RECTS[0][2] - TW - 2 * BD,
+                                  (TH + 2 * BD) * 0.75 if row == 0 else RECTS[0][3] - (TH + 2 * BD) * 0.75])
+           for side in (0, 1) for row in (0, 1)}
+
+
+def crosses(a, b, c, d):
+    o = lambda p, q, r_: (q[0] - p[0]) * (r_[1] - p[1]) - (q[1] - p[1]) * (r_[0] - p[0])
+    return o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0
+
+
+def call_points(call):
+    return {(side, row): (0 if side == 0 else NS) + call * T + events(*(('sim', SHOW_S[call]) if side == 0 else ('real', SHOW_R[call])))[row]
+            for side in (0, 1) for row in (0, 1)}
+
+
+def clutter(ys, pts):
+    """how much the callouts get in the way at the start and the end: led lines' length and crossings, points covered"""
+    total = 0
+    w, h = RECTS[0][2:]
+    for y, (c, r) in zip((ys[0], ys[-1]), (((y.min(0) + y.max(0)) / 2, np.sqrt(((y - (y.min(0) + y.max(0)) / 2) ** 2).sum(1)).max()) for y in (ys[0], ys[-1]))):
+        p = place(y, c, r)
+        keys = list(pts)
+        total += sum(np.linalg.norm(p[pts[k]] - ANCHORS[k]) for k in keys)
+        total += 400 * sum(crosses(ANCHORS[a], p[pts[a]], ANCHORS[b], p[pts[b]]) for n, a in enumerate(keys) for b in keys[n + 1:])
+        near_x = np.minimum(p[:, 0], w - p[:, 0]) < TW + 12
+        total += 6 * (near_x & (np.minimum(p[:, 1], h - p[:, 1]) < TH + 12)).sum()
+    return total
+
+
+# t-SNE has no up: turn (and maybe mirror) the layout, the same way in both panels, and take the demo pair, so that the
+# callouts are out of the way; the pair must be one whose two demos end up together under OT
+def turned(ys, k, flip):
+    a = k * math.pi / 36
+    R = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]) @ np.diag([1, -1 if flip else 1])
+    return [y @ R.T for y in ys]
+
+
+def apart(call):
+    c = call_points(call)
+    size = np.sqrt(((Y_OT[-1] - Y_OT[-1].mean(0)) ** 2).sum(1)).max()
+    return max(np.linalg.norm(Y_OT[-1][c[0, row]] - Y_OT[-1][c[1, row]]) for row in (0, 1)) / size
+
+
+GAPS = [apart(c) for c in range(len(SHOW_R))]
+best = min(((clutter(turned(Y_OT, k, m), call_points(c)) + clutter(turned(Y_CO, k, m), call_points(c)), c, k, m)
+            for c in range(len(SHOW_R)) if GAPS[c] <= max(0.08, min(GAPS)) for k in range(72) for m in (False, True)))
+print('callouts: demo pair', best[1], 'turned', best[2] * 5, 'degrees', 'mirrored' if best[3] else '', 'gap', round(GAPS[best[1]], 3))
+Y_OT, Y_CO = turned(Y_OT, *best[2:]), turned(Y_CO, *best[2:])
+CALLS = [(side, row, k, framed(frame_at(SIM_ROLL, (0.6, 0.98)[row], top=True), SIM_C) if side == 0 else
+          framed(frame_at(REAL_ROLL, (2.5, 6.8)[row], REAL_CROP), REAL_C), (SIM_C, REAL_C)[side]) for (side, row), k in call_points(best[1]).items()]
+PANELS = [(RECTS[0], 'co-training', Y_CO, False), (RECTS[1], 'OT alignment (ours)', Y_OT, True)]
+FRAMING = [framing(ys) for _, _, ys, _ in PANELS]
+ORDER = np.random.default_rng(5).permutation(len(Y_CO[0]))              # sim and real interleaved, so neither hides the other
 
 
 def P4(p):
     return int(round(p[0] * 4)), int(round(p[1] * 4))
 
 
-def paste(img, t, c):
-    h, w = t.shape[:2]
-    x0, y0 = int(round(c[0] - w / 2)), int(round(c[1] - h / 2))
-    X0, Y0, X1, Y1 = max(x0, 0), max(y0, 0), min(x0 + w, img.shape[1]), min(y0 + h, img.shape[0])
-    if X1 > X0 and Y1 > Y0:
-        img[Y0:Y1, X0:X1] = t[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0]
-
-
 enc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}',
                         '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', OUT],
                        stdin=subprocess.PIPE)
-n_frames = round(T_END * FPS)
-for fi in range(n_frames):
+
+
+def draw(fi):
     t = fi / FPS
-    u = ease((t - T_HOLD0) / T_TRAIN) if t > T_HOLD0 else 0.0
-    f = STEPS * (u ** 1.6)                                       # early steps move most: give them more time
-    img = np.full((H * SS, W * SS, 3), BG[::-1], np.uint8)
-    full = img
-    for rect, title, sn, is_ot in PANELS:
-        img = np.full_like(full, BG[::-1])   # each panel drawn on its own, then cut to its rectangle
-        zs, zt, ys, yt = lerp_snap(sn, f)
-        vs = views[id(sn)]
-        i = min(int(f), len(vs) - 2); w_ = f - i
-        c = vs[i][0] * (1 - w_) + vs[i + 1][0] * w_
-        span = vs[i][1] * (1 - w_) + vs[i + 1][1] * w_
-        ps, pt = to_px(ys, rect, c, span), to_px(yt, rect, c, span)
-        if is_ot and u > 0.02:   # the plan's strongest coupling for each real demo
-            P, _ = uot_plan(zs, X_SIM[:N_SIM], zt, X_REAL[:N_REAL])
-            P = P / P.max()
-            a = ease((t - T_HOLD0) / 1.0)
-            for j in range(len(zt)):
-                i_ = int(np.argmax(P[:, j]))
-                s_ = min(1.0, P[i_, j] * 1.5) * a
-                col = tuple(int(BG[k] + (175 - BG[k]) * s_) for k in range(3))
-                cv2.line(img, P4(ps[i_]), P4(pt[j]), col[::-1], 1 * SS, cv2.LINE_AA, 2)
-        # callouts: a sim demo's frame on the left, the real demo nearest it in state on the right, a line to each point
-        x, y, w, h = rect
-        for row, (i_, j, th_s, th_r) in enumerate(PAIRS):
-            cy = (y + h * CALL_Y[row]) * SS
-            for q, side, th_, col in ((ps[i_], 0, th_s, SIM_C), (pt[j], 1, th_r, REAL_C)):
-                cx = (x + (TW / 2 + BD + 4 if side == 0 else w - TW / 2 - BD - 4)) * SS
-                ex = cx + (1 if side == 0 else -1) * (TW / 2 + BD) * SS
-                cv2.line(img, P4((ex, cy)), P4(q), tuple(int(v * 0.8) for v in col[::-1]), 2 * SS, cv2.LINE_AA, 2)
-                paste(img, th_, (cx, cy))
-        for k in DRAW_ORDER:                               # sim and real interleaved, so neither hides the other
-            if k < len(ps):
-                cv2.circle(img, P4(ps[k]), int(4.0 * SS * 4), SIM_C[::-1], -1, cv2.LINE_AA, 2)
-            else:
-                q = pt[k - len(ps)]
-                cv2.circle(img, P4(q), int(5.6 * SS * 4), (255, 255, 255), -1, cv2.LINE_AA, 2)
-                cv2.circle(img, P4(q), int(4.4 * SS * 4), REAL_C[::-1], -1, cv2.LINE_AA, 2)
-        for i_, j, _, _ in PAIRS:   # the called-out points ringed
-            cv2.circle(img, P4(ps[i_]), int(8 * SS * 4), (40, 40, 40), 2 * SS, cv2.LINE_AA, 2)
-            cv2.circle(img, P4(pt[j]), int(10 * SS * 4), (40, 40, 40), 2 * SS, cv2.LINE_AA, 2)
+    f = ease((t - T_HOLD0) / T_TRAIN) * (len(Y_CO) - 1)
+    i = min(int(f), len(Y_CO) - 2)
+    w_ = f - i
+    full = np.full((H * SS, W * SS, 3), BG[::-1], np.uint8)
+    for (rect, _, ys, is_ot), (c, r) in zip(PANELS, FRAMING):
         x, y, w, h = (v * SS for v in rect)
-        full[y:y + h, x:x + w] = img[y:y + h, x:x + w]
-    img = full
-    out = Image.fromarray(img[..., ::-1])
+        img = full[y:y + h, x:x + w]
+        yy = ys[i] * (1 - w_) + ys[i + 1] * w_
+        p = place(yy, c[i] * (1 - w_) + c[i + 1] * w_, r[i] * (1 - w_) + r[i + 1] * w_) * SS
+        if is_ot:
+            a = ease((t - T_HOLD0) / 1.0) * (1 - ease((t - T_HOLD0 - 0.62 * T_TRAIN) / 1.2))      # gone once the strands have met
+            for j, k in zip(LINK_J, LINKS[i]):
+                cv2.line(img, P4(p[k]), P4(p[NS + j]), tuple(int(v + (196 - v) * a) for v in BG), SS, cv2.LINE_AA, 2)
+        for k in ORDER:
+            cv2.circle(img, P4(p[k]), int(3.6 * SS * 4), (SIM_C if k < NS else REAL_C)[::-1], -1, cv2.LINE_AA, 2)
+        for side, row, k, th_, col in CALLS:
+            hh, ww = th_.shape[:2]
+            x0, y0 = side * (w - ww), row * (h - hh)
+            a = ANCHORS[side, row] * SS
+            cv2.line(img, P4(a), P4(p[k]), (255, 255, 255), 5 * SS, cv2.LINE_AA, 2)
+            cv2.line(img, P4(a), P4(p[k]), tuple(int(v * 0.8) for v in col[::-1]), 2 * SS, cv2.LINE_AA, 2)
+            img[y0:y0 + hh, x0:x0 + ww] = th_
+        for side, row, k, th_, col in CALLS:
+            cv2.circle(img, P4(p[k]), int(7.5 * SS * 4), (255, 255, 255), -1, cv2.LINE_AA, 2)
+            cv2.circle(img, P4(p[k]), int(4.5 * SS * 4), col[::-1], -1, cv2.LINE_AA, 2)
+            cv2.circle(img, P4(p[k]), int(8 * SS * 4), (40, 40, 40), 2 * SS, cv2.LINE_AA, 2)
+    out = Image.fromarray(full[..., ::-1])
     d = ImageDraw.Draw(out)
-    for rect, title, _, _ in PANELS:
-        x, y, w, h = rect
-        tw = d.textlength(title, font=font)
-        d.text(((x + w / 2) * SS - tw / 2, 18 * SS), title, font=font, fill=INK)
-    # legend, bottom centre
-    lx, ly = W // 2 - 110, H - 50
-    for col, name, r in ((SIM_C, 'sim', 5), (REAL_C, 'real', 7)):
-        d.ellipse([(lx - r) * SS, (ly + 16 - r) * SS, (lx + r) * SS, (ly + 16 + r) * SS], fill=col)
-        d.text(((lx + 14) * SS, ly * SS + 2 * SS), name, font=font_s, fill=INK)
+    for (x, y, w, h), title, _, _ in PANELS:
+        d.text(((x + w / 2) * SS - d.textlength(title, font=font) / 2, 16 * SS), title, font=font, fill=INK)
+    lx, ly = W // 2 - 110, H - 44                         # legend, bottom centre
+    for col, name in ((SIM_C, 'sim'), (REAL_C, 'real')):
+        d.ellipse([(lx - 6) * SS, (ly + 10) * SS, (lx + 6) * SS, (ly + 22) * SS], fill=col)
+        d.text(((lx + 14) * SS, (ly + 2) * SS), name, font=font_s, fill=INK)
         lx += 130
-    d.line([(W // 2) * SS, 90 * SS, (W // 2) * SS, (H - 80) * SS], fill=(225, 225, 228), width=2 * SS)
-    frame = np.asarray(out.resize((W, H), Image.Resampling.LANCZOS))
-    enc.stdin.write(frame.tobytes())
+    d.line([(W // 2) * SS, 80 * SS, (W // 2) * SS, (H - 70) * SS], fill=(225, 225, 228), width=2 * SS)
+    return np.asarray(out.resize((W, H), Image.Resampling.LANCZOS)).tobytes()
+
+
+n_frames = round(T_END * FPS)
+with ThreadPoolExecutor(6) as pool:
+    for k in range(0, n_frames, 30):
+        for frame in pool.map(draw, range(k, min(k + 30, n_frames))):
+            enc.stdin.write(frame)
 enc.stdin.close()
 enc.wait()
 print(OUT, n_frames, 'frames')
