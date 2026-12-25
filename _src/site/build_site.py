@@ -80,7 +80,7 @@ THESIS = ('Robot foundation models are bottlenecked by both data acquisition and
           'and skills</b> that recombine across task orders, layouts, and embodiments, validated across real robots, '
           'including dexterous hands.')
 DIRECTIONS = [
-    # Ethogram's mosaic, then the bimanual pan flip (dexterity-3), the scissors cut (dexterity-2) and DreamRehearse's
+    # Ethogram's room of robots, then the bimanual pan flip (dexterity-3), the scissors cut (dexterity-2) and DreamRehearse's
     # tongs (dexterity-8) first, then a few single-hand tasks
     ([('mosaic', None), ('dexterity', [3, 2, 8, 1]), ('data', [5]), ('dexterity', [5]), ('data', [9, 7])],
      'Robot Data Engines',

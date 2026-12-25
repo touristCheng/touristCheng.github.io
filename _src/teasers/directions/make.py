@@ -6,7 +6,7 @@ usage: FFMPEG=<ffmpeg> python3 make.py <site repo root> <dir with the DexScale p
 writes <site>/assets/directions/<card>-<n>.mp4, or <card>-<n>-human.mp4 and -robot.mp4 for a pair the page slides
 between; clips from other project pages are downloaded into <download dir> first
 env NFD=<dir with the Neural Field Dynamics project videos (rw_*.mp4, 2_cp.mp4, Google Drive files on the project site)>
-for N/ and F/ sources; env ETHOGRAM=<Ethogram multiview_work/out1000 dir> for E/ sources (G/ sources download their own); env ONLY=<card>[,<card>...] remakes only those cards and keeps the other cards' files
+for N/ and F/ sources; env ETHOGRAM=<Ethogram multiview_work dir> and ETHOGRAM_ASSETS=<unpacked release assets> for E/ sources (Blender, about 50 min) (G/ sources download their own); env ONLY=<card>[,<card>...] remakes only those cards and keeps the other cards' files
 """
 import glob, os, re, subprocess, sys, urllib.request
 
@@ -24,8 +24,8 @@ BLEND = 'https://egoengine.github.io/videos/blending/human'   # 6x3 mosaics of 6
 NOD = 'https://raw.githubusercontent.com/touristCheng/nod_tamp_web/main/demos/real_videos'
 # card: [(source, start s, end s, crop x,y,w,h in source pixels, speed-up)]; a (human, robot) source pair is cut alike
 # D/ = the DexScale project page videos, R/ = the curated real-world camera videos, N/ = the NFD project videos,
-# S/ = files of the site itself, F/ = made by field_latent.py from N/2_cp.mp4, E/ = made by ethogram_mosaic.py from the
-# Ethogram renders, G/ = made by egoengine_mosaic.py from EgoEngine's synthesized robot videos, O/ = made by ot_align.py
+# S/ = files of the site itself, F/ = made by field_latent.py from N/2_cp.mp4, E/ = rendered by ethogram_scene/tour.py from
+# the Ethogram trajectories and assets, G/ = made by egoengine_mosaic.py from EgoEngine's synthesized robot videos, O/ = made by ot_align.py
 # (needs POT) from the Sim-and-Real Co-Training project page videos, I/ = made by invar_zoom.py from the INVAR teaser,
 # K/ = EgoEngine's human cut inset in its robot replay. Crops are the whole frame unless the
 # source has captions on it.
@@ -74,8 +74,8 @@ CARDS = {
         (f'{H2A}/sortutensils/trial1.mp4', 0, 11.7, FULL_H2A, 2),   # Franka pick and place
         (f'{H2A}/hangmugtree/trial1.mp4', 0, 12.3, FULL_H2A, 2),
     ],
-    'mosaic': [   # Ethogram: one simulated demonstration, the camera pulling back to a mosaic of 144 of them
-        ('E/ethogram_mosaic.mp4', 0, 9.5, FULL_720, 1),
+    'mosaic': [   # Ethogram: 144 simulated demonstrations in one room, four close-ups, then the camera pulling back
+        ('E/ethogram_scene.mp4', 0, 17.9, FULL_720, 1),
     ],
     'representation': [
         # INVAR: the sim <-> real wipe of the wine pour pulling back into the middle tile of the 3x3 grid of tasks and
@@ -105,11 +105,11 @@ CARDS = {
 def local(src):
     if src[:2] in ('D/', 'R/', 'N/', 'S/'):
         return f'{ {"D": DEX, "R": REAL, "N": NFD, "S": SITE}[src[0]]}/{src[2:]}'
-    if src.startswith('E/'):   # made here from the Ethogram renders
+    if src.startswith('E/'):   # rendered here in Blender from the Ethogram trajectories
         path = f'{DL}/{src[2:]}'
         if not os.path.exists(path):
-            subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ethogram_mosaic.py'),
-                            ETHOGRAM, path], check=True)
+            subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ethogram_scene', 'tour.py'),
+                            ETHOGRAM, os.environ['ETHOGRAM_ASSETS'], f'{DL}/ethogram_scene', path], check=True)
         return path
     if src.startswith('I/'):   # made here by invar_zoom.py from the site's INVAR teaser
         path = f'{DL}/{src[2:]}'
