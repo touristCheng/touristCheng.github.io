@@ -86,7 +86,7 @@ DIRECTIONS = [
      'Robot Data Engines',
      'Where robot data comes from: generating demonstrations from agentic simulation pipelines '
      '([dexscaleagent], [ethogram]), egocentric human videos ([egoengine]), and video world models '
-     '([dreamrehearse]), then curating the training data ([gensim]) for dexterous robot policies and '
+     '([dreamrehearse]), and curating the training data ([gensim], [ethogram]) for dexterous robot policies and '
      'foundation models (WAM, VLA) so data scales beyond teleoperation.',
      ['dexscaleagent', 'ethogram', 'egoengine', 'dreamrehearse', 'gensim']),
     # the human cut beside the robot's replay of it (human-6), then EgoEngine's mosaic; not the Franka tabletop clips (human-11, -12)
