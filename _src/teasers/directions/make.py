@@ -57,7 +57,7 @@ CARDS = {
         ('D/vla/mustard_plate.mp4', 4, 16, FULL_720, 3),
         ('https://hychen-naza.github.io/vwm/assets/hero.mp4', 2, 18, FULL_1080, 3),   # DreamRehearse
     ],
-    'egoengine': [   # opens Learning from Human Data: the same pull-back over 34 of EgoEngine's synthesized robot videos
+    'egoengine': [   # second in Learning from Human Data: the same pull-back over 34 of EgoEngine's synthesized robot videos
         ('G/egoengine_mosaic.mp4', 0, 9.5, FULL_720, 1),
     ],
     'human': [
