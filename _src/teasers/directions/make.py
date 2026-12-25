@@ -22,6 +22,7 @@ EGO = 'https://egoengine.github.io/videos/rollout/teaser'
 LILO = 'https://yy-gx.github.io/LiLo-VLA/static/videos'
 BLEND = 'https://egoengine.github.io/videos/blending/human'   # 6x3 mosaics of 640x640 tiles: human, robot
 NOD = 'https://raw.githubusercontent.com/touristCheng/nod_tamp_web/main/demos/real_videos'
+# a list for a crop is a view that closes in on the action (focus.py): (s in the finished clip, x, y, width) in 640x360 pixels
 # card: [(source, start s, end s, crop x,y,w,h in source pixels, speed-up)]; a (human, robot) source pair is cut alike
 # D/ = the DexScale project page videos, R/ = the curated real-world camera videos, N/ = the NFD project videos,
 # S/ = files of the site itself, F/ = made by field_latent.py from N/2_cp.mp4, E/ = rendered by ethogram_scene/tour.py from
@@ -46,16 +47,20 @@ CARDS = {
         ('R/adaptation/C0155.MP4', 1, 34, FULL_1080, 5),
         ('R/adaptation/C0246.MP4', 5, 31, FULL_1080, 5),
         ('R/adaptation/C0247.MP4', 5, 27, FULL_1080, 4.5),
+        # 5, 9 and 7 again, closing in on the action, for the card; the Ethogram teaser crops the whole frames above
+        ('R/adaptation/C0077.MP4', 1, 24, [(2.3, 38, 26, 544), (3.7, 131, 141, 365)], 4.5),
+        ('R/adaptation/C0155.MP4', 1, 34, [(1.0, 64, 0, 480), (2.7, 125, 80, 352)], 5),
+        ('R/adaptation/C0128.MP4', 9, 32, [(2.3, 99, 48, 496), (3.4, 152, 83, 400)], 4.5),
     ],
     'dexterity': [
-        ('D/real/hammer.mp4', 6, 18, FULL_720, 3),
-        ('D/real/cut.mp4', 12, 28, FULL_720, 4),
-        ('D/real/donut.mp4', 20, 38, FULL_720, 4.5),
+        ('D/real/hammer.mp4', 6, 18, [(1.9, 48, 67, 438), (2.8, 128, 115, 336)], 3),
+        ('D/real/cut.mp4', 12, 28, [(0.6, 35, 16, 464), (1.8, 115, 86, 328)], 4),
+        ('D/real/donut.mp4', 20, 38, [(0.3, 0, 0, 640), (1.4, 115, 13, 435)], 4.5),
         ('D/real/spray.mp4', 6, 18, FULL_720, 3),
-        ('D/real/pour.mp4', 12, 26, FULL_720, 3.5),
+        ('D/real/pour.mp4', 12, 26, [(0, 80, 86, 360)], 3.5),
         ('D/vla/potato_bowl.mp4', 2, 14, FULL_720, 3),
         ('D/vla/mustard_plate.mp4', 4, 16, FULL_720, 3),
-        ('https://hychen-naza.github.io/vwm/assets/hero.mp4', 2, 18, FULL_1080, 3),   # DreamRehearse
+        ('https://hychen-naza.github.io/vwm/assets/hero.mp4', 2, 18, [(0, 168, 141, 378)], 3),   # DreamRehearse
         ('Z/spray_zoom.mp4', 0, 8.2, FULL_720, 1),   # sprays a plant: grasp sped up, the mist close and slow (spray_zoom.py)
     ],
     'egoengine': [   # second in Learning from Human Data: the same pull-back over 34 of EgoEngine's synthesized robot videos
@@ -174,6 +179,14 @@ def local(src):
     return path
 
 def segment(src, s, e, crop, speed, out):
+    if isinstance(crop, list):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from focus import focus
+        tmp = f'{DL}/focus_{os.path.basename(out)}'
+        focus(local(src), s, e, [(t, x / W, y / H, w / W) for t, x, y, w in crop], speed, tmp, ffmpeg=FFMPEG)
+        subprocess.run([FFMPEG, '-loglevel', 'error', '-y', '-i', tmp, '-vf', f'scale={W}:{H}:flags=lanczos,setsar=1', '-an',
+                        '-c:v', 'libx264', '-crf', '24', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], check=True)
+        return
     if isinstance(crop, str):
         pre = crop + ','
     else:
