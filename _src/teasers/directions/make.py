@@ -56,7 +56,7 @@ CARDS = {
         ('D/vla/potato_bowl.mp4', 2, 14, FULL_720, 3),
         ('D/vla/mustard_plate.mp4', 4, 16, FULL_720, 3),
         ('https://hychen-naza.github.io/vwm/assets/hero.mp4', 2, 18, FULL_1080, 3),   # DreamRehearse
-        ('R/C0455.MP4', 31.6, 47.6, (0, 300, 2880, 1620), 3.5),   # sprays a plant; the arm rests before and after
+        ('Z/spray_zoom.mp4', 0, 8.2, FULL_720, 1),   # sprays a plant: grasp sped up, the mist close and slow (spray_zoom.py)
     ],
     'egoengine': [   # second in Learning from Human Data: the same pull-back over 34 of EgoEngine's synthesized robot videos
         ('G/egoengine_mosaic.mp4', 0, 9.5, FULL_720, 1),
@@ -111,6 +111,11 @@ def local(src):
         if not os.path.exists(path):
             subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ethogram_scene', 'tour.py'),
                             ETHOGRAM, os.environ['ETHOGRAM_ASSETS'], f'{DL}/ethogram_scene', path], check=True)
+        return path
+    if src.startswith('Z/'):   # made here by spray_zoom.py from a single take
+        path = f'{DL}/{src[2:]}'
+        if not os.path.exists(path):
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spray_zoom.py'), f'{REAL}/C0455.MP4', path], check=True)
         return path
     if src.startswith('I/'):   # made here by invar_zoom.py from the site's INVAR teaser
         path = f'{DL}/{src[2:]}'
