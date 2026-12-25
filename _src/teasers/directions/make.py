@@ -47,10 +47,6 @@ CARDS = {
         ('R/adaptation/C0155.MP4', 1, 34, FULL_1080, 5),
         ('R/adaptation/C0246.MP4', 5, 31, FULL_1080, 5),
         ('R/adaptation/C0247.MP4', 5, 27, FULL_1080, 4.5),
-        # 5, 9 and 7 again, closing in on the action, for the card; the Ethogram teaser crops the whole frames above
-        ('R/adaptation/C0077.MP4', 1, 24, [(2.3, 38, 26, 544), (3.7, 131, 141, 365)], 4.5),
-        ('R/adaptation/C0155.MP4', 1, 34, [(1.0, 64, 0, 480), (2.7, 125, 80, 352)], 5),
-        ('R/adaptation/C0128.MP4', 9, 32, [(2.3, 99, 48, 496), (3.4, 152, 83, 400)], 4.5),
     ],
     'dexterity': [
         ('D/real/hammer.mp4', 6, 18, [(1.9, 48, 67, 438), (2.8, 128, 115, 336)], 3),

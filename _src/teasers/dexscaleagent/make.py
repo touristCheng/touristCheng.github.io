@@ -1,6 +1,8 @@
 """DexScale-Agent teaser: framework (agent -> keypoint constraints -> reusable data) | real-robot deployment wall.
 
 usage: python3 make.py <dir with C0*.MP4> <img dir from fig_overview.pdf> <out dir>
+The published teaser's tiles close in on the action: run tiles.py into <out dir> first and give a dir without the C0*.MP4
+here, so its v_<name>.mp4 are used; with the raw videos this cuts fixed views (CLIPS) instead.
 """
 import os, subprocess, sys
 from PIL import Image
@@ -226,7 +228,7 @@ def design():
 
 <div class="card" style="left:{rx}px;top:30px;width:{rw}px;height:640px">
   <div class="hd" style="background:#eef0f4;color:#1f2937">Real-world deployment</div>
-  <div style="text-align:center;font-size:12.5px;font-weight:600;color:#6b7280;margin-top:3px">policies trained on agent-generated data &middot; dexterous hands</div></div>
+  <div style="text-align:center;font-size:12.5px;font-weight:600;color:#6b7280;margin-top:0">policies trained on agent-generated data &middot; dexterous hands</div></div>
 ''' + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:#111;border-radius:10px"></div>' for x, y, w, h in tiles) + '</body></html>'
 
     fg = HEAD + ''.join(f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;border-radius:10px;box-shadow:0 0 0 6px #fff"></div>' for x, y, w, h in tiles) + \
