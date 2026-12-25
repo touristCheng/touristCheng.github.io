@@ -56,6 +56,7 @@ CARDS = {
         ('D/vla/potato_bowl.mp4', 2, 14, FULL_720, 3),
         ('D/vla/mustard_plate.mp4', 4, 16, FULL_720, 3),
         ('https://hychen-naza.github.io/vwm/assets/hero.mp4', 2, 18, FULL_1080, 3),   # DreamRehearse
+        ('R/C0455.MP4', 31.6, 47.6, (0, 300, 2880, 1620), 3.5),   # sprays a plant; the arm rests before and after
     ],
     'egoengine': [   # second in Learning from Human Data: the same pull-back over 34 of EgoEngine's synthesized robot videos
         ('G/egoengine_mosaic.mp4', 0, 9.5, FULL_720, 1),
