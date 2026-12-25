@@ -89,8 +89,8 @@ DIRECTIONS = [
      '([dreamrehearse]), then curating the training data ([gensim]) for dexterous robot policies and '
      'foundation models (WAM, VLA) so data scales beyond teleoperation.',
      ['dexscaleagent', 'ethogram', 'egoengine', 'dreamrehearse', 'gensim']),
-    # EgoEngine's mosaic first; not the Franka tabletop clips (human-12, -13)
-    ([('egoengine', None), ('human', list(range(1, 12)))],
+    # EgoEngine's mosaic first; not the Franka tabletop clips (human-11, -12)
+    ([('egoengine', None), ('human', list(range(1, 11)))],
      'Learning from Human Data',
      'From fine-grained human action understanding ([vidcap]) to using egocentric human videos as robot training '
      'signal: co-training policies across human and robot data ([egomimic]), converting them into dexterous '

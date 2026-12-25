@@ -26,7 +26,8 @@ NOD = 'https://raw.githubusercontent.com/touristCheng/nod_tamp_web/main/demos/re
 # D/ = the DexScale project page videos, R/ = the curated real-world camera videos, N/ = the NFD project videos,
 # S/ = files of the site itself, F/ = made by field_latent.py from N/2_cp.mp4, E/ = made by ethogram_mosaic.py from the
 # Ethogram renders, G/ = made by egoengine_mosaic.py from EgoEngine's synthesized robot videos, O/ = made by ot_align.py
-# (needs POT) from the Sim-and-Real Co-Training project page videos, I/ = made by invar_zoom.py from the INVAR teaser. Crops are the whole frame unless the
+# (needs POT) from the Sim-and-Real Co-Training project page videos, I/ = made by invar_zoom.py from the INVAR teaser,
+# K/ = EgoEngine's human cut inset in its robot replay. Crops are the whole frame unless the
 # source has captions on it.
 FULL_720, FULL_1080, FULL_H2A = (0, 0, 1280, 720), (0, 0, 1920, 1080), (0, 0, 720, 405)
 # a filter instead of a crop: the story's human video below its caption, shifted right to keep the cup in frame, with
@@ -65,8 +66,7 @@ CARDS = {
         ((f'{BLEND}/A.mp4', f'{BLEND}/B.mp4'), 0, 7, (1280, 910, 640, 360), 1),
         ((f'{BLEND}/A.mp4', f'{BLEND}/B.mp4'), 0, 7, (3200, 230, 640, 360), 1),
         ((f'{BLEND}/A.mp4', f'{BLEND}/B.mp4'), 0, 7, (2560, 1500, 640, 360), 1),
-        (f'{EGO}/human.mp4', 0, 6.3, FULL_1080, 1),
-        (f'{EGO}/replay_knife.mp4', 4, 16, FULL_720, 2),   # a human cut replayed on the robot
+        ('K/knife_pip.mp4', 0, 6.2, FULL_720, 1),   # a human cut replayed on the robot, the human inset bottom right
         ('https://egomimic.github.io/static/videos/groceries.mp4', 1, 8, (187, 0, 1733, 975), 1),   # caption bottom left
         (f'{H2A}/story.mp4', 5, 11.6, TRACK_H2A, 1),   # Human2Any: a human pour with the cup's point tracks and 3D path
         (f'{H2A}/pourcup/trial1.mp4', 0, 9, FULL_H2A, 1.5),
@@ -144,6 +144,17 @@ def local(src):
                     urllib.request.urlretrieve(url, f'{blend}/{f}')
             subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'egoengine_mosaic.py'),
                             blend, path], check=True)
+        return path
+    if src.startswith('K/'):   # made here: EgoEngine's robot replay of a cut, the human's own video inset, in step
+        path = f'{DL}/{src[2:]}'
+        if not os.path.exists(path):
+            # the replay runs at a third of the human's speed: at 3x from 1.3 s the knives go down and come up together
+            subprocess.run([FFMPEG, '-loglevel', 'error', '-y', '-ss', '1.3', '-i', local(f'{EGO}/replay_knife.mp4'),
+                            '-i', local(f'{EGO}/human.mp4'), '-filter_complex',
+                            '[0:v]setpts=(PTS-STARTPTS)/3,fps=30,crop=1040:585:240:135,scale=1280:720:flags=lanczos,setsar=1[r];'
+                            '[1:v]setpts=PTS-STARTPTS,fps=30,crop=1000:860:410:0,scale=452:388:flags=lanczos,setsar=1,'
+                            'pad=460:396:4:4:white[h];[r][h]overlay=W-w-16:H-h-16:shortest=1',
+                            '-t', '6.2', '-an', '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', path], check=True)
         return path
     if src.startswith('F/'):   # made here from the NFD project video
         path = f'{DL}/{src[2:]}'
