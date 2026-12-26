@@ -141,4 +141,4 @@ pull-extract_from_snug_receptacle-t73-v04
 pull-open_loaded_drawer-t18-v09
 pull-open_window-t04-v05
 pull-pivot-t216-v17
-stir-on_support-t222-v05
+stir-loop_stir-t45-v01

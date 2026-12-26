@@ -18,7 +18,7 @@ P=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'picks.txt')).rea
 SHOTS=[('cut-chop_down-t40-v13',12.2,4,(.531,-.366,.031),.665,-9.6,30.2,0,2.0),
        ('pour-into_receptacle-t01-v31',9.1,5,(.60,-.21,.085),.70,20,27,3.3,5.1),
        ('sweep-off_edge_into_receiver-t50-v09',6.7,6,(.56,.12,.11),.84,-14,33,6.4,8.2),
-       ('stir-on_support-t222-v05',1.25,7,(.565,-.36,.115),.72,-28,30,9.5,11.0)]
+       ('stir-loop_stir-t45-v01',2.0,7,(.545,-.405,.12),.70,-24,28,9.5,11.0)]
 PULL=6.4;SECS=SHOTS[-1][-1]+PULL+.5
 END=dict(t=(-1.5,-1.25,0),d=10.8,az=-14,el=44)
 FIX={s[0]:s for s in SHOTS}

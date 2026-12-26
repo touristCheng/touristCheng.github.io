@@ -22,8 +22,21 @@ def quat(M):
     K[:,1,1]=a[:,0,0]-a[:,1,1]-a[:,2,2];K[:,2,2]=a[:,1,1]-a[:,0,0]-a[:,2,2];K[:,3,3]=a[:,2,2]-a[:,0,0]-a[:,1,1]
     K[:,1,2]=K[:,2,1]=a[:,0,1]+a[:,1,0];K[:,1,3]=K[:,3,1]=a[:,0,2]+a[:,2,0];K[:,2,3]=K[:,3,2]=a[:,1,2]+a[:,2,1]
     return np.linalg.eigh(K)[1][:,:,3]
+LOOP={'stir-loop_stir-t45-v01':(225,268,5)}   # recorded stirring too short for the take: after frame b go on from frame a, n bridging steps
+def looped(z,v,reps=8):
+    """the demonstration with its last circle repeated; the short gap from b back to a is a cubic that keeps position and speed"""
+    a,b,n=LOOP[v];N=len(z['t']);o={k:z[k] for k in z.files};u=(np.arange(1,n)/n)
+    for k,x in o.items():
+        if x.ndim==0 or len(x)!=N or not(k=='t' or k=='robot_qpos' or k.startswith(('object_pose/','joint_pos/'))): continue
+        x=x.astype(float);w=u.reshape(-1,*[1]*(x.ndim-1));q0,q1=x[b],x[a].copy();v0=(x[b]-x[b-2])/2*n;v1=(x[a+2]-x[a])/2*n
+        if k.startswith('object_pose/') and q0[3:]@q1[3:]<0: q1[3:]*=-1;v1[3:]*=-1
+        g=(2*w**3-3*w**2+1)*q0+(w**3-2*w**2+w)*v0+(3*w**2-2*w**3)*q1+(w**3-w**2)*v1
+        o[k]=np.concatenate([x[:b+1],*[g,x[a:b+1]]*reps])
+    o['t']=np.arange(len(o['t']))/float(z['fps']);return o
 def build(v,start,secs,fps):
-    z=np.load(W+v+'/trajectory.npz');s=json.load(open(W+v+'/scene.json'))
+    z=np.load(W+v+'/trajectory.npz')
+    if v in LOOP: z=looped(z,v)
+    s=json.load(open(W+v+'/scene.json'))
     tt=(start+np.arange(round(secs*fps))/fps)*float(z['fps'])
     def tr(p): 
         p=np.asarray(p,float);return pose(np.concatenate([at(lp(p[:,:3]),tt),at(lp(cont(p[:,3:])),tt)],1))
@@ -34,7 +47,7 @@ def build(v,start,secs,fps):
         up=(o.get('asset_files') or {}).get('urdf')
         if not up: print('NO URDF',v,n,o.get('asset'),o.get('kind'));continue
         u=URDF(A+up);sc=np.array(o.get('scale') or [1,1,1],float).ravel();sc=np.resize(sc,3)
-        pre=f'joint_pos/{n}/';qq={k[len(pre):]:at(lp(z[k].astype(float).reshape(len(z['t']))),tt) for k in z.files if k.startswith(pre)}
+        pre=f'joint_pos/{n}/';qq={k[len(pre):]:at(lp(z[k].astype(float).reshape(len(z['t']))),tt) for k in z if k.startswith(pre)}
         g=u.fk(qq,tr(z['object_pose/'+n]),sc[0])
         for p in u.visuals:
             O=np.array(p['origin']);O[:3,3]*=sc;parts.append(dict(p,group=n,asset=o['asset'],objscale=sc.tolist()));M.append(g[p['link']]@O)
