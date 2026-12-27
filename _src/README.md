@@ -8,7 +8,7 @@ Folders starting with `_` are not published by GitHub Pages, so nothing here is 
 
 | File | What it holds |
 |---|---|
-| `pubs.json` | All publications (title, authors, venue, awards, links) and the list of selected ones |
+| `pubs.json` | All publications (title, authors, venue, awards, links, and for the selected ones a one-sentence `tldr`) and the list of selected ones |
 | `build_site.py` | Bio, research directions, experience, education, service, socials, and the page template |
 | `parse_pubs.py` | One-time helper that produced `pubs.json` from the CV's `publications.tex` (`pubs_main.tex`, `pubs_sel.tex`). `pubs.json` has been edited by hand since, so do not rerun it over the top |
 | `google-site-notice.html` | The "no longer updated" notice embedded on the old Google Site |

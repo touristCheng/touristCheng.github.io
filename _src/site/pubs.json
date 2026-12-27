@@ -10,7 +10,8 @@
      "In Submission",
      null
     ]
-   ]
+   ],
+   "tldr": "A coding agent turns a task instruction into a program of keypoint constraints; solving them in simulation across new layouts and objects generates the dexterous demonstrations that train real-world policies."
   },
   {
    "id": "ethogram",
@@ -22,7 +23,8 @@
      "In Submission",
      null
     ]
-   ]
+   ],
+   "tldr": "An agent-grown task hierarchy yields about 100K verified simulated trajectories over 32K distinct behavioral configurations; at a fixed data size, more diversity improves zero-shot steering and adaptation to unseen tasks, and policies transfer zero-shot to a real dexterous hand."
   },
   {
    "id": "invar",
@@ -39,7 +41,8 @@
      "ICLR 2027",
      null
     ]
-   ]
+   ],
+   "tldr": "Distills diverse simulation randomizations into one frozen visual encoder, without any real images, and nearly doubles zero-shot sim-to-real success over state-of-the-art pretrained encoders."
   },
   {
    "id": "dreamrehearse",
@@ -51,7 +54,8 @@
      "In Submission",
      null
     ]
-   ]
+   ],
+   "tldr": "A video world model lets any source of motion, from a teacher policy to a coding agent, rehearse tasks in new scenes; a student trained on the successful dreams outperforms its teachers."
   },
   {
    "id": "human2any",
@@ -72,7 +76,8 @@
      "RSS 2026, Workshop on Robust Execution of Long-Horizon Whole-Body Control Tasks",
      "Oral presentation"
     ]
-   ]
+   ],
+   "tldr": "Learns how objects move relative to each other from human videos and composes these priors with robot motion planning, so a Franka arm and a humanoid mobile robot can act without real-world robot training data."
   },
   {
    "id": "egoengine",
@@ -97,7 +102,8 @@
      "CoRL 2026, Workshop on Bimanual Dexterous Tool Use",
      "Oral presentation"
     ]
-   ]
+   ],
+   "tldr": "Converts egocentric human videos into robot demonstrations, pairing realistic robot video with executable actions, to train dexterous policies that run on real robots without real-robot demonstrations."
   },
   {
    "id": "league",
@@ -122,7 +128,8 @@
      "CoRL 2022, Workshop on Learning, Perception, and Abstraction for Long-Horizon Planning",
      "Best Paper Finalist"
     ]
-   ]
+   ],
+   "tldr": "A symbolic task planner guides reinforcement learning of new skills, and each learned skill extends the set of long-horizon tasks the planner can solve."
   },
   {
    "id": "nod",
@@ -147,7 +154,8 @@
      "CoRL 2023, Workshop on Learning Effective Abstractions for Planning",
      "Oral presentation"
     ]
-   ]
+   ],
+   "tldr": "Adapts a handful of human demonstrations to new objects with neural object descriptors, then chains them with task and motion planning to solve long-horizon, contact-rich tasks."
   },
   {
    "id": "ot-sim2real",
@@ -168,7 +176,8 @@
      "NeurIPS 2025",
      null
     ]
-   ]
+   ],
+   "tldr": "Aligns observations and actions jointly across simulation and reality with unbalanced optimal transport, so policies learn from abundant simulation and a few real demonstrations, improving real-world success by up to 30%."
   },
   {
    "id": "cont",
@@ -185,7 +194,8 @@
      "TMLR 2026",
      "J2C Certification, top 10% accepted papers, present at NeurIPS 2026"
     ]
-   ]
+   ],
+   "tldr": "An LLM plans each task, spots missing skills, and writes the operators and rewards for learning them with reinforcement learning, so the robot's skill library keeps growing."
   },
   {
    "id": "lilovla",
@@ -210,7 +220,8 @@
      "IROS 2026, Workshop on Compositional and Modular Learning in the Era of Scaling in Robotics",
      "Best Paper Award"
     ]
-   ]
+   ],
+   "tldr": "Separates reaching an object from interacting with it, so a VLA trained only on atomic skills can chain them into long-horizon tasks it has never seen, with 85% average success in the real world."
   },
   {
    "id": "gensim",
@@ -231,7 +242,8 @@
      "CoRL 2026",
      null
     ]
-   ]
+   ],
+   "tldr": "Meta-learns which simulation data to generate for the best real-world performance, a 150% relative improvement in real-world full-task success over uniform generation."
   },
   {
    "id": "actdiff",
@@ -264,7 +276,8 @@
      "CVPR 2020",
      "Oral presentation, top 5.7% accepted papers"
     ]
-   ]
+   ],
+   "tldr": "Uses the uncertainty of each pixel's depth to narrow the search at every stage, giving high-resolution multi-view stereo from only a small number of depth planes."
   },
   {
    "id": "vidcap",
@@ -281,7 +294,8 @@
      "CVPR 2018",
      "Spotlight presentation, top 6.7% accepted papers"
     ]
-   ]
+   ],
+   "tldr": "Introduces a dataset of 2K sports videos, an evaluation metric, and a model for narrating in detail how individual players move and interact."
   },
   {
    "id": "regrasp",
@@ -306,7 +320,8 @@
      "CoRL 2021",
      null
     ]
-   ]
+   ],
+   "tldr": "When the current grasp does not suit the task, the robot predicts stable placements from partial point clouds and plans a sequence of pick-and-place steps to reach the grasp it needs."
   },
   {
    "id": "survey",
@@ -348,7 +363,8 @@
      "ICRA 2023, Workshop on Representing and Manipulating Deformable Objects",
      "Best Paper Finalist"
     ]
-   ]
+   ],
+   "tldr": "Represents object piles as density fields and predicts their motion with a fully convolutional network, for accurate, efficient planning that generalizes zero-shot to new environments and tasks."
   },
   {
    "id": "legibility",
@@ -432,7 +448,8 @@
      "CoRL 2024, Workshop on Learning Robot Fine and Dexterous Manipulation: Perception and Control",
      "Spotlight presentation"
     ]
-   ]
+   ],
+   "tldr": "Co-trains one policy on robot data and egocentric human videos with 3D hand tracking, treated as equal demonstrations; one more hour of hand data is worth significantly more than one more hour of robot data."
   },
   {
    "id": "cosrec",

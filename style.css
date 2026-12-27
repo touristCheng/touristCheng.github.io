@@ -160,6 +160,8 @@ h1 { font-size: 40px; line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
 }
 .award.workshop { color: var(--award-ws); background: var(--award-ws-soft); }
 .award-note { font-size: 13px; color: var(--muted); }
+.tldr { margin: 8px 0 0; font-size: 14.5px; line-height: 1.55; }
+.tldr b { color: var(--accent); font-size: 13px; font-weight: 700; margin-right: 4px; }
 .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .btn {
   font-size: 13px; font-weight: 500; padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px;

@@ -54,6 +54,7 @@ def pub_html(p, with_id):
         lines.append(f'<div class="venue venue-sub">{html.escape(v)}{award_html(a, v)}</div>')
     links = ''.join(f'<a class="btn" href="{html.escape(u)}">{LABEL.get(l, l)}</a>' for l, u in p['links'])
     links = f'<div class="links">{links}</div>' if links else ''
+    tldr = f'<p class="tldr"><b>TL;DR</b> {html.escape(p["tldr"], quote=False)}</p>' if p.get('tldr') else ''
     idattr = f' id="pub-{p["id"]}"' if with_id else ''
     return f'''<li class="pub"{idattr}>
   {teaser(p['id'])}
@@ -61,6 +62,7 @@ def pub_html(p, with_id):
     <h3 class="pub-title">{p['title']}</h3>
     <p class="authors">{p['authors']}</p>
     {''.join(lines)}
+    {tldr}
     {links}
   </div>
 </li>'''
