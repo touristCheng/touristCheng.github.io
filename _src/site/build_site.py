@@ -197,14 +197,14 @@ def pub_name(pid, cls=''):
 
 def pub_line(pid):
     """A card's publication on one row: its name, its venue, then its recognitions styled as in the publication list,
-    the main venue's award first, then the workshop ones (best paper, oral, spotlight), repeats counted."""
+    the main venue's award first, then the workshop ones, each with its conference ("CoRL Workshop Oral"), repeats counted."""
     (v0, a0), extra = BY_ID[pid]['venues'][0], BY_ID[pid]['venues'][1:]
     status = ' status' if v0 == 'In Submission' else ''
     awards = [award_html(re.sub(r' presentation$', '', a0.partition(',')[0]), v0)] if a0 else []
-    ws = [re.sub(r' presentation$', '', a).capitalize() if 'presentation' in a else a for v, a in extra if a]
+    ws = [f"{v.split()[0]} Workshop {re.sub(r' presentation$', '', a)}" for v, a in extra if a]
     for a in dict.fromkeys(ws):
         n = ws.count(a)
-        awards.append(award_html(f'{n}× Workshop {a}' if n > 1 else f'Workshop {a}', 'Workshop'))
+        awards.append(award_html(f'{n}× {a}' if n > 1 else a, 'Workshop'))
     return (f'<li>{pub_name(pid)} <span class="venue-main{status}">{html.escape(v0)}</span>'
             f'{"".join(awards)}</li>')
 
