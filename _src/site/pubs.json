@@ -288,7 +288,7 @@
      "https://openaccess.thecvf.com/content_cvpr_2018/papers/Yu_Fine-Grained_Video_Captioning_CVPR_2018_paper.pdf"
     ]
    ],
-   "authors": "<b>Shuo Cheng</b>*, Huanyu Yu*, Bingbing Ni*, Minsi Wang, Jian Zhang, Xiaokang Yang",
+   "authors": "Huanyu Yu*, <b>Shuo Cheng</b>*, Bingbing Ni*, Minsi Wang, Jian Zhang, Xiaokang Yang",
    "venues": [
     [
      "CVPR 2018",
