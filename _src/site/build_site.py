@@ -261,7 +261,7 @@ directions_html = '\n'.join(f'''<article class="direction">
   </div>
 </article>''' for video, title, text, pubs in DIRECTIONS)
 
-# On Real Robots: one tile per robot, the first two large, each playing its clips in turn: (clip group, number, task, paper)
+# Real-World Deployment: one tile per robot, the first two large, each playing its clips in turn: (clip group, number, task, paper)
 DEPLOY = ('Methods from my work have been deployed on <b>six real-robot platforms</b>, from a single arm with a gripper to '
           'bimanual and humanoid robots with <b>dexterous hands</b>.')
 WALL = [
@@ -361,7 +361,7 @@ page = f'''<!doctype html>
   <nav class="wrap nav" aria-label="Sections">
     <a class="brand" href="#about">Shuo Cheng</a>
     <div class="nav-links">
-      <a href="#research">Research</a><a href="#robots">Real Robots</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#service">Service</a>
+      <a href="#research">Research</a><a href="#deployment">Deployment</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#service">Service</a>
     </div>
   </nav>
 </header>
@@ -390,8 +390,8 @@ page = f'''<!doctype html>
   </div>
 </section>
 
-<section id="robots">
-  <h2>On Real Robots</h2>
+<section id="deployment">
+  <h2>Real-World Deployment</h2>
   <p class="thesis">{DEPLOY}</p>
   <div class="wall">{wall_html}</div>
 </section>

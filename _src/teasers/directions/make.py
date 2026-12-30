@@ -91,10 +91,10 @@ CARDS = {
         ('N/rw_blocks.mp4', 0, 20, (0, 380, 1440, 810), 2),
         ('N/rw_beans.mp4', 0, 20, (0, 380, 1440, 810), 2),
     ],
-    'yam': [   # On Real Robots tile: the YAM arms' bottle in bin, out of the real-robot grid in INVAR's teaser (small: 256x144)
+    'yam': [   # Real-World Deployment tile: the YAM arms' bottle in bin, out of the real-robot grid in INVAR's teaser (small: 256x144)
         ('S/assets/teasers/invar.mp4', 5.75, 8.35, (273, 348, 256, 144), 0.625),
     ],
-    'regrasp': [   # On Real Robots tile: Learning to Regrasp's UR5, from its project page video
+    'regrasp': [   # Real-World Deployment tile: Learning to Regrasp's UR5, from its project page video
         ('https://drive.usercontent.google.com/download?id=1GwwapQDn5SRut8JHHTN61w-Osw-ClcrG&export=download&confirm=t', 5, 46, (96, 40, 1088, 612), 6),
         ('https://drive.usercontent.google.com/download?id=1GwwapQDn5SRut8JHHTN61w-Osw-ClcrG&export=download&confirm=t', 104.5, 147, (96, 40, 1088, 612), 6),
     ],

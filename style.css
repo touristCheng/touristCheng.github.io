@@ -217,7 +217,8 @@ h3.sub { font-size: 17px; font-weight: 600; margin: 28px 0 6px; }
   .wall { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .wall-tile:nth-child(n+3) .wall-task { font-size: 12.5px; padding: 20px 9px 7px; }
   .nav { height: auto; padding: 10px 18px; flex-direction: column; align-items: flex-start; gap: 4px; }
-  .nav-links { width: 100%; margin-left: -10px; }
+  .nav-links { width: calc(100% + 2vw); margin-left: -1vw; gap: 0; }  /* all five links on a 375px phone */
+  .nav-links a { font-size: clamp(11.5px, 3.2vw, 15px); padding-left: 1vw; padding-right: 1vw; }
   .hero { grid-template-columns: 1fr; gap: 20px; padding-top: 28px; }
   .photo { width: 120px; height: 120px; }
   h1 { font-size: 32px; }
