@@ -46,6 +46,23 @@ def award_html(a, venue):
     ws = ' workshop' if 'Workshop' in venue else ''
     return f' <span class="award{ws}">{html.escape(head.strip())}</span>{rest}'
 
+# The robots each paper reports real-robot results on, shown as its "Real robot" line.
+TIANJI, RBY1, FRANKA, VIPERX, YAM = 'Tianji + Sharpa Hands', 'RBY-1 + XHAND', 'Franka Panda', 'ViperX', 'YAM'
+ROBOTS = {'dexscaleagent': [TIANJI], 'ethogram': [TIANJI], 'dreamrehearse': [TIANJI], 'invar': [TIANJI, YAM],
+          'human2any': [FRANKA, RBY1], 'egoengine': [RBY1], 'league': [FRANKA], 'nod': [FRANKA], 'ot-sim2real': [FRANKA],
+          'lilovla': [FRANKA], 'gensim': [FRANKA], 'field': [FRANKA], 'egomimic': [VIPERX]}
+
+def clip_robot(f):
+    """The real robot in a clip of assets/directions, '' for simulated, synthesized or human footage."""
+    group, n = re.match(r'([a-z]+)-(\d+)', os.path.basename(f)).groups()
+    return {'dexterity': TIANJI, 'data': TIANJI, 'yam': YAM, 'composition': RBY1 if n == '7' else FRANKA,
+            'human': {'6': RBY1, '7': VIPERX, '9': RBY1, '10': RBY1, '11': FRANKA, '12': FRANKA}.get(n, ''),
+            'representation': {'4': FRANKA, '5': FRANKA}.get(n, '')}.get(group, '')
+
+def badge(robot):
+    return (f'<span class="robot-badge"{"" if robot else " hidden"}><span class="robot-dot"></span>'
+            f'<span class="robot-name">{html.escape(robot)}</span></span>')
+
 def pub_html(p, with_id):
     (v0, a0), extra = p['venues'][0], p['venues'][1:]
     status = ' status' if v0 == 'In Submission' else ''
@@ -55,6 +72,8 @@ def pub_html(p, with_id):
     links = ''.join(f'<a class="btn" href="{html.escape(u)}">{LABEL.get(l, l)}</a>' for l, u in p['links'])
     links = f'<div class="links">{links}</div>' if links else ''
     tldr = f'<p class="tldr"><b>TL;DR</b> {html.escape(p["tldr"], quote=False)}</p>' if p.get('tldr') else ''
+    robots = (f'<div class="robots"><span class="robot-dot"></span>Real robot: {html.escape(", ".join(ROBOTS[p["id"]]))}</div>'
+              if p['id'] in ROBOTS else '')
     idattr = f' id="pub-{p["id"]}"' if with_id else ''
     return f'''<li class="pub"{idattr}>
   {teaser(p['id'])}
@@ -62,6 +81,7 @@ def pub_html(p, with_id):
     <h3 class="pub-title">{p['title']}</h3>
     <p class="authors">{p['authors']}</p>
     {''.join(lines)}
+    {robots}
     {tldr}
     {links}
   </div>
@@ -138,11 +158,14 @@ def card_media(groups):
         out.append(f'<button class="clip-nav prev" type="button" aria-label="Previous clip">{ARROW.format("M15 5l-7 7 7 7")}</button>'
                    f'<button class="clip-nav next" type="button" aria-label="Next clip">{ARROW.format("M9 5l7 7-7 7")}</button>')
     pair = ' compare' if len(first) > 1 else ''
-    return f'<div class="direction-media{pair}" data-clips=\'{json.dumps(clips)}\'>{"".join(out)}</div>'
+    robots = [clip_robot(c[0]) for c in clips]
+    return (f'<div class="direction-media{pair}" data-clips=\'{json.dumps(clips)}\' data-robots=\'{json.dumps(robots)}\'>'
+            f'{"".join(out)}{badge(robots[0])}</div>')
 
 CLIP_JS = """<script>
 document.querySelectorAll('.direction-media').forEach(m => {
   const clips = JSON.parse(m.dataset.clips), [robot, human] = m.querySelectorAll('video');
+  const robots = JSON.parse(m.dataset.robots), badge = m.querySelector('.robot-badge');
   let i = 0, held = false;
   const play = v => v.play().catch(() => {});  // a newer source interrupting a pending play is expected
   const show = k => {
@@ -150,6 +173,7 @@ document.querySelectorAll('.direction-media').forEach(m => {
     const [r, h] = clips[i];
     m.classList.toggle('compare', !!h);
     robot.src = r; play(robot);
+    badge.hidden = !robots[i]; badge.lastElementChild.textContent = robots[i];
     if (h) { human.src = h; play(human); } else { human.pause(); human.removeAttribute('src'); }
   };
   robot.addEventListener('ended', () => show(i + 1));
@@ -237,6 +261,44 @@ directions_html = '\n'.join(f'''<article class="direction">
   </div>
 </article>''' for video, title, text, pubs in DIRECTIONS)
 
+# On Real Robots: one tile per robot, the first one large, each playing its clips in turn: (clip group, number, task, paper)
+DEPLOY = ('Methods from my work have been deployed on <b>five real-robot platforms</b>, from a single arm with a gripper to '
+          'bimanual and humanoid robots with <b>dexterous hands</b>.')
+WALL = [
+    [('dexterity', 2, 'Cutting with scissors', 'dexscaleagent'), ('dexterity', 3, 'Serving from a pan', 'dexscaleagent'),
+     ('dexterity', 1, 'Hammering', 'dexscaleagent'), ('dexterity', 9, 'Spraying a plant', 'dexscaleagent')],
+    [('human', 10, 'Rolling dough', 'human2any'), ('human', 9, 'Pouring', 'human2any')],
+    [('composition', 9, 'Hanging a mug', 'human2any'), ('composition', 1, 'Making coffee', 'nod'),
+     ('representation', 4, 'Sweeping a pile', 'field')],
+    [('human', 7, 'Bagging groceries', 'egomimic')],
+    [('yam', 1, 'Putting a bottle in a bin', 'invar')],
+]
+def wall_tile(clips):
+    """A tile links to the paper of the clip it is playing."""
+    clips = [(group_clips(group, [n])[0][0], task, f'#pub-{pid}') for group, n, task, pid in clips]
+    src, task, href = clips[0]
+    return (f'<a class="wall-tile" href="{href}" data-clips=\'{json.dumps(clips)}\'>'
+            f'<video src="{src}" autoplay muted playsinline aria-hidden="true"></video>'
+            f'{badge(clip_robot(src))}<span class="wall-task">{html.escape(task)}</span></a>')
+wall_html = ''.join(wall_tile(clips) for clips in WALL)
+
+WALL_JS = """<script>
+document.querySelectorAll('.wall-tile').forEach(tile => {
+  const clips = JSON.parse(tile.dataset.clips), video = tile.querySelector('video'), task = tile.querySelector('.wall-task');
+  let i = 0;
+  const next = () => {
+    i = (i + 1) % clips.length;
+    [video.src, task.textContent, tile.href] = clips[i];
+    video.play().catch(() => {});
+  };
+  video.addEventListener('ended', next);
+  // as for the cards: go on from where the tile stopped after a background tab
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) video.ended ? next() : video.play().catch(() => {});
+  });
+});
+</script>"""
+
 ICON = {
  'mail': '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>',
  'scholar': '<path d="M2 9.5 12 4l10 5.5-10 5.5z"/><path d="M6 11.7V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.3"/>',
@@ -298,7 +360,7 @@ page = f'''<!doctype html>
   <nav class="wrap nav" aria-label="Sections">
     <a class="brand" href="#about">Shuo Cheng</a>
     <div class="nav-links">
-      <a href="#research">Research</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#service">Service</a>
+      <a href="#research">Research</a><a href="#robots">Real Robots</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#service">Service</a>
     </div>
   </nav>
 </header>
@@ -325,6 +387,12 @@ page = f'''<!doctype html>
   <div class="directions">
 {directions_html}
   </div>
+</section>
+
+<section id="robots">
+  <h2>On Real Robots</h2>
+  <p class="thesis">{DEPLOY}</p>
+  <div class="wall">{wall_html}</div>
 </section>
 
 <section id="publications">
@@ -355,6 +423,7 @@ page = f'''<!doctype html>
 
 <footer class="wrap footer muted small">© 2026 Shuo Cheng · Last updated Dec 2026</footer>
 {CLIP_JS}
+{WALL_JS}
 {FOLD_JS}
 </body>
 </html>

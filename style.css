@@ -122,6 +122,23 @@ h1 { font-size: 40px; line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
 .direction-pubs .award { font-size: 11.5px; padding: 0 5px; margin-left: 0; }
 .direction-pubs .venue-main { color: var(--muted); font-weight: 500; }
 
+.wall { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.wall-tile { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: var(--bg-soft); }
+.wall-tile:first-child { grid-area: span 2 / span 2; aspect-ratio: auto; }
+.wall-tile video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.wall-task {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 9px; font-size: 14px; font-weight: 600; color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+}
+.wall-tile:first-child .wall-task { font-size: 16px; }
+.robot-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+.robot-badge {  /* the robot in a real-robot clip */
+  position: absolute; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; line-height: 1.6; color: #fff; background: rgba(17, 24, 39, 0.72); pointer-events: none;
+}
+.robot-badge[hidden] { display: none; }
+.robots { display: flex; align-items: center; gap: 7px; margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+
 .chip {
   display: inline-block; font-size: 12px; font-weight: 600; line-height: 1.5;
   padding: 0 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
@@ -197,6 +214,9 @@ h3.sub { font-size: 17px; font-weight: 600; margin: 28px 0 6px; }
 }
 @media (max-width: 680px) {
   .wrap { padding: 0 18px; }
+  .wall { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .wall-tile:first-child { grid-area: span 1 / span 2; aspect-ratio: 16 / 9; }
+  .wall-tile:not(:first-child) .wall-task { font-size: 12.5px; padding: 20px 9px 7px; }
   .nav { height: auto; padding: 10px 18px; flex-direction: column; align-items: flex-start; gap: 4px; }
   .nav-links { width: 100%; margin-left: -10px; }
   .hero { grid-template-columns: 1fr; gap: 20px; padding-top: 28px; }

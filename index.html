@@ -8,14 +8,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3cb4edf3">
+<link rel="stylesheet" href="style.css?v=e0a251c0">
 </head>
 <body>
 <header class="topbar">
   <nav class="wrap nav" aria-label="Sections">
     <a class="brand" href="#about">Shuo Cheng</a>
     <div class="nav-links">
-      <a href="#research">Research</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#service">Service</a>
+      <a href="#research">Research</a><a href="#robots">Real Robots</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#service">Service</a>
     </div>
   </nav>
 </header>
@@ -41,7 +41,7 @@
   <p class="thesis">Robot foundation models are bottlenecked by both data acquisition and compositional generalization. I address both with <b>data engines</b>—scaling demonstrations beyond teleoperation—and <b>structured representations and skills</b> that recombine across task orders, layouts, and embodiments, validated across real robots, including dexterous hands.</p>
   <div class="directions">
 <article class="direction">
-  <div class="direction-media" data-clips='[["assets/directions/mosaic-1.mp4?v=29218325"], ["assets/directions/dexterity-3.mp4?v=2e4f6c68"], ["assets/directions/dexterity-2.mp4?v=ed494b82"], ["assets/directions/dexterity-9.mp4?v=c2079f00"], ["assets/directions/dexterity-8.mp4?v=66b22b52"], ["assets/directions/dexterity-1.mp4?v=827cc501"], ["assets/directions/data-5.mp4?v=a9349402"], ["assets/directions/dexterity-5.mp4?v=307a9cec"], ["assets/directions/data-9.mp4?v=7afbb168"], ["assets/directions/data-7.mp4?v=2f0b7297"]]'><video class="robot" src="assets/directions/mosaic-1.mp4?v=29218325" autoplay muted playsinline aria-hidden="true"></video><video class="human" muted playsinline aria-hidden="true"></video><span class="cut"></span><button class="clip-nav prev" type="button" aria-label="Previous clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="clip-nav next" type="button" aria-label="Next clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="direction-media" data-clips='[["assets/directions/mosaic-1.mp4?v=29218325"], ["assets/directions/dexterity-3.mp4?v=2e4f6c68"], ["assets/directions/dexterity-2.mp4?v=ed494b82"], ["assets/directions/dexterity-9.mp4?v=c2079f00"], ["assets/directions/dexterity-8.mp4?v=66b22b52"], ["assets/directions/dexterity-1.mp4?v=827cc501"], ["assets/directions/data-5.mp4?v=a9349402"], ["assets/directions/dexterity-5.mp4?v=307a9cec"], ["assets/directions/data-9.mp4?v=7afbb168"], ["assets/directions/data-7.mp4?v=2f0b7297"]]' data-robots='["", "Tianji + Sharpa Hands", "Tianji + Sharpa Hands", "Tianji + Sharpa Hands", "Tianji + Sharpa Hands", "Tianji + Sharpa Hands", "Tianji + Sharpa Hands", "Tianji + Sharpa Hands", "Tianji + Sharpa Hands", "Tianji + Sharpa Hands"]'><video class="robot" src="assets/directions/mosaic-1.mp4?v=29218325" autoplay muted playsinline aria-hidden="true"></video><video class="human" muted playsinline aria-hidden="true"></video><span class="cut"></span><button class="clip-nav prev" type="button" aria-label="Previous clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="clip-nav next" type="button" aria-label="Next clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><span class="robot-badge" hidden><span class="robot-dot"></span><span class="robot-name"></span></span></div>
   <div class="direction-body">
     <h3><button class="fold" type="button" aria-expanded="false">Robot Data Engines<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button></h3>
     <p class="direction-text">Where robot data comes from: generating demonstrations from agentic simulation pipelines <span class="nowrap">(<a class="chip" href="#pub-dexscaleagent">DexScale-Agent</a></span>, <span class="nowrap"><a class="chip" href="#pub-ethogram">Ethogram</a>)</span>, egocentric human videos <span class="nowrap">(<a class="chip" href="#pub-egoengine">EgoEngine</a>)</span>, and video world models <span class="nowrap">(<a class="chip" href="#pub-dreamrehearse">DreamRehearse</a>)</span>, and curating the training data <span class="nowrap">(<a class="chip" href="#pub-gensim">Active GenSim</a></span>, <span class="nowrap"><a class="chip" href="#pub-ethogram">Ethogram</a>)</span> for dexterous robot policies and foundation models (WAM, VLA) so data scales beyond teleoperation.</p>
@@ -49,7 +49,7 @@
   </div>
 </article>
 <article class="direction">
-  <div class="direction-media" data-clips='[["assets/directions/human-6.mp4?v=a5f09ead"], ["assets/directions/egoengine-1.mp4?v=2f3c26de"], ["assets/directions/human-1-robot.mp4?v=33a5f133", "assets/directions/human-1-human.mp4?v=75c8387d"], ["assets/directions/human-2-robot.mp4?v=2ab7a401", "assets/directions/human-2-human.mp4?v=c83b7e07"], ["assets/directions/human-3-robot.mp4?v=b8ca5c2f", "assets/directions/human-3-human.mp4?v=9f214dd4"], ["assets/directions/human-4-robot.mp4?v=cd0510fc", "assets/directions/human-4-human.mp4?v=e0c9c477"], ["assets/directions/human-5-robot.mp4?v=fcb92bc1", "assets/directions/human-5-human.mp4?v=6c8f87a3"], ["assets/directions/human-7.mp4?v=fe03d8ef"], ["assets/directions/human-8.mp4?v=9bd8f350"], ["assets/directions/human-9.mp4?v=6c26b3ba"], ["assets/directions/human-10.mp4?v=be360c5b"]]'><video class="robot" src="assets/directions/human-6.mp4?v=a5f09ead" autoplay muted playsinline aria-hidden="true"></video><video class="human" muted playsinline aria-hidden="true"></video><span class="cut"></span><button class="clip-nav prev" type="button" aria-label="Previous clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="clip-nav next" type="button" aria-label="Next clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="direction-media" data-clips='[["assets/directions/human-6.mp4?v=a5f09ead"], ["assets/directions/egoengine-1.mp4?v=2f3c26de"], ["assets/directions/human-1-robot.mp4?v=33a5f133", "assets/directions/human-1-human.mp4?v=75c8387d"], ["assets/directions/human-2-robot.mp4?v=2ab7a401", "assets/directions/human-2-human.mp4?v=c83b7e07"], ["assets/directions/human-3-robot.mp4?v=b8ca5c2f", "assets/directions/human-3-human.mp4?v=9f214dd4"], ["assets/directions/human-4-robot.mp4?v=cd0510fc", "assets/directions/human-4-human.mp4?v=e0c9c477"], ["assets/directions/human-5-robot.mp4?v=fcb92bc1", "assets/directions/human-5-human.mp4?v=6c8f87a3"], ["assets/directions/human-7.mp4?v=fe03d8ef"], ["assets/directions/human-8.mp4?v=9bd8f350"], ["assets/directions/human-9.mp4?v=6c26b3ba"], ["assets/directions/human-10.mp4?v=be360c5b"]]' data-robots='["RBY-1 + XHAND", "", "", "", "", "", "", "ViperX", "", "RBY-1 + XHAND", "RBY-1 + XHAND"]'><video class="robot" src="assets/directions/human-6.mp4?v=a5f09ead" autoplay muted playsinline aria-hidden="true"></video><video class="human" muted playsinline aria-hidden="true"></video><span class="cut"></span><button class="clip-nav prev" type="button" aria-label="Previous clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="clip-nav next" type="button" aria-label="Next clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><span class="robot-badge"><span class="robot-dot"></span><span class="robot-name">RBY-1 + XHAND</span></span></div>
   <div class="direction-body">
     <h3><button class="fold" type="button" aria-expanded="false">Learning from Human Data<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button></h3>
     <p class="direction-text">From fine-grained human action understanding <span class="nowrap">(<a class="chip" href="#pub-vidcap">Sport Video Captioning</a>)</span> to using egocentric human videos as robot training signal: co-training policies across human and robot data <span class="nowrap">(<a class="chip" href="#pub-egomimic">EgoMimic</a>)</span>, converting them into dexterous demonstrations <span class="nowrap">(<a class="chip" href="#pub-egoengine">EgoEngine</a>)</span>, and learning object-centric interaction priors that transfer across embodiments without robot demonstrations <span class="nowrap">(<a class="chip" href="#pub-human2any">Human2Any</a>)</span>.</p>
@@ -57,7 +57,7 @@
   </div>
 </article>
 <article class="direction">
-  <div class="direction-media" data-clips='[["assets/directions/representation-1.mp4?v=ffcfd2f1"], ["assets/directions/representation-2.mp4?v=78a45a70"], ["assets/directions/representation-3.mp4?v=51d67a11"], ["assets/directions/representation-4.mp4?v=e9ecb327"], ["assets/directions/representation-5.mp4?v=43720ded"]]'><video class="robot" src="assets/directions/representation-1.mp4?v=ffcfd2f1" autoplay muted playsinline aria-hidden="true"></video><video class="human" muted playsinline aria-hidden="true"></video><span class="cut"></span><button class="clip-nav prev" type="button" aria-label="Previous clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="clip-nav next" type="button" aria-label="Next clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="direction-media" data-clips='[["assets/directions/representation-1.mp4?v=ffcfd2f1"], ["assets/directions/representation-2.mp4?v=78a45a70"], ["assets/directions/representation-3.mp4?v=51d67a11"], ["assets/directions/representation-4.mp4?v=e9ecb327"], ["assets/directions/representation-5.mp4?v=43720ded"]]' data-robots='["", "", "", "Franka Panda", "Franka Panda"]'><video class="robot" src="assets/directions/representation-1.mp4?v=ffcfd2f1" autoplay muted playsinline aria-hidden="true"></video><video class="human" muted playsinline aria-hidden="true"></video><span class="cut"></span><button class="clip-nav prev" type="button" aria-label="Previous clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="clip-nav next" type="button" aria-label="Next clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><span class="robot-badge" hidden><span class="robot-dot"></span><span class="robot-name"></span></span></div>
   <div class="direction-body">
     <h3><button class="fold" type="button" aria-expanded="false">Representation Learning<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button></h3>
     <p class="direction-text">Generalizable representations bridging perception and robot learning: domain-randomized visual features for zero-shot sim-to-real <span class="nowrap">(<a class="chip" href="#pub-invar">INVAR</a>)</span>, aligned sim-real feature spaces for OOD generalization <span class="nowrap">(<a class="chip" href="#pub-ot-sim2real">Sim-Real Co-Training</a>)</span>, adaptive cost volumes for efficient stereo <span class="nowrap">(<a class="chip" href="#pub-ucsnet">UCSNet</a>)</span>, shape-transferable neural object descriptors <span class="nowrap">(<a class="chip" href="#pub-nod">NOD-TAMP</a>)</span>, and convolutional density fields for granular dynamics sim-to-real <span class="nowrap">(<a class="chip" href="#pub-field">Neural Field Dynamics</a>)</span>.</p>
@@ -65,7 +65,7 @@
   </div>
 </article>
 <article class="direction">
-  <div class="direction-media" data-clips='[["assets/directions/composition-1.mp4?v=62b0d878"], ["assets/directions/composition-2.mp4?v=45a23c4b"], ["assets/directions/composition-3.mp4?v=6344d619"], ["assets/directions/composition-4.mp4?v=300d8292"], ["assets/directions/composition-5.mp4?v=2bf72d5a"], ["assets/directions/composition-6.mp4?v=17bbb923"], ["assets/directions/composition-7.mp4?v=9628e1cb"], ["assets/directions/composition-8.mp4?v=2ed548a2"], ["assets/directions/composition-9.mp4?v=3fd1ef33"]]'><video class="robot" src="assets/directions/composition-1.mp4?v=62b0d878" autoplay muted playsinline aria-hidden="true"></video><video class="human" muted playsinline aria-hidden="true"></video><span class="cut"></span><button class="clip-nav prev" type="button" aria-label="Previous clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="clip-nav next" type="button" aria-label="Next clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="direction-media" data-clips='[["assets/directions/composition-1.mp4?v=62b0d878"], ["assets/directions/composition-2.mp4?v=45a23c4b"], ["assets/directions/composition-3.mp4?v=6344d619"], ["assets/directions/composition-4.mp4?v=300d8292"], ["assets/directions/composition-5.mp4?v=2bf72d5a"], ["assets/directions/composition-6.mp4?v=17bbb923"], ["assets/directions/composition-7.mp4?v=9628e1cb"], ["assets/directions/composition-8.mp4?v=2ed548a2"], ["assets/directions/composition-9.mp4?v=3fd1ef33"]]' data-robots='["Franka Panda", "Franka Panda", "Franka Panda", "Franka Panda", "Franka Panda", "Franka Panda", "RBY-1 + XHAND", "Franka Panda", "Franka Panda"]'><video class="robot" src="assets/directions/composition-1.mp4?v=62b0d878" autoplay muted playsinline aria-hidden="true"></video><video class="human" muted playsinline aria-hidden="true"></video><span class="cut"></span><button class="clip-nav prev" type="button" aria-label="Previous clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="clip-nav next" type="button" aria-label="Next clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><span class="robot-badge"><span class="robot-dot"></span><span class="robot-name">Franka Panda</span></span></div>
   <div class="direction-body">
     <h3><button class="fold" type="button" aria-expanded="false">Compositional Generalization<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button></h3>
     <p class="direction-text">Frameworks for scalable, long-horizon skill composition: continual skill growth <span class="nowrap">(<a class="chip" href="#pub-league">LEAGUE</a>)</span>, automated via LLM-generated abstractions and rewards <span class="nowrap">(<a class="chip" href="#pub-cont">Continual Skills</a>)</span>, motion adaptation <span class="nowrap">(<a class="chip" href="#pub-nod">NOD-TAMP</a>)</span>, foundation model chaining <span class="nowrap">(<a class="chip" href="#pub-lilovla">LiLo-VLA</a>)</span>, and interaction priors from human videos <span class="nowrap">(<a class="chip" href="#pub-human2any">Human2Any</a>)</span>, for generalizing across novel task orders, scene layouts, and embodiments.</p>
@@ -73,6 +73,12 @@
   </div>
 </article>
   </div>
+</section>
+
+<section id="robots">
+  <h2>On Real Robots</h2>
+  <p class="thesis">Methods from my work have been deployed on <b>five real-robot platforms</b>, from a single arm with a gripper to bimanual and humanoid robots with <b>dexterous hands</b>.</p>
+  <div class="wall"><a class="wall-tile" href="#pub-dexscaleagent" data-clips='[["assets/directions/dexterity-2.mp4?v=ed494b82", "Cutting with scissors", "#pub-dexscaleagent"], ["assets/directions/dexterity-3.mp4?v=2e4f6c68", "Serving from a pan", "#pub-dexscaleagent"], ["assets/directions/dexterity-1.mp4?v=827cc501", "Hammering", "#pub-dexscaleagent"], ["assets/directions/dexterity-9.mp4?v=c2079f00", "Spraying a plant", "#pub-dexscaleagent"]]'><video src="assets/directions/dexterity-2.mp4?v=ed494b82" autoplay muted playsinline aria-hidden="true"></video><span class="robot-badge"><span class="robot-dot"></span><span class="robot-name">Tianji + Sharpa Hands</span></span><span class="wall-task">Cutting with scissors</span></a><a class="wall-tile" href="#pub-human2any" data-clips='[["assets/directions/human-10.mp4?v=be360c5b", "Rolling dough", "#pub-human2any"], ["assets/directions/human-9.mp4?v=6c26b3ba", "Pouring", "#pub-human2any"]]'><video src="assets/directions/human-10.mp4?v=be360c5b" autoplay muted playsinline aria-hidden="true"></video><span class="robot-badge"><span class="robot-dot"></span><span class="robot-name">RBY-1 + XHAND</span></span><span class="wall-task">Rolling dough</span></a><a class="wall-tile" href="#pub-human2any" data-clips='[["assets/directions/composition-9.mp4?v=3fd1ef33", "Hanging a mug", "#pub-human2any"], ["assets/directions/composition-1.mp4?v=62b0d878", "Making coffee", "#pub-nod"], ["assets/directions/representation-4.mp4?v=e9ecb327", "Sweeping a pile", "#pub-field"]]'><video src="assets/directions/composition-9.mp4?v=3fd1ef33" autoplay muted playsinline aria-hidden="true"></video><span class="robot-badge"><span class="robot-dot"></span><span class="robot-name">Franka Panda</span></span><span class="wall-task">Hanging a mug</span></a><a class="wall-tile" href="#pub-egomimic" data-clips='[["assets/directions/human-7.mp4?v=fe03d8ef", "Bagging groceries", "#pub-egomimic"]]'><video src="assets/directions/human-7.mp4?v=fe03d8ef" autoplay muted playsinline aria-hidden="true"></video><span class="robot-badge"><span class="robot-dot"></span><span class="robot-name">ViperX</span></span><span class="wall-task">Bagging groceries</span></a><a class="wall-tile" href="#pub-invar" data-clips='[["assets/directions/yam-1.mp4?v=91bafeb8", "Putting a bottle in a bin", "#pub-invar"]]'><video src="assets/directions/yam-1.mp4?v=91bafeb8" autoplay muted playsinline aria-hidden="true"></video><span class="robot-badge"><span class="robot-dot"></span><span class="robot-name">YAM</span></span><span class="wall-task">Putting a bottle in a bin</span></a></div>
 </section>
 
 <section id="publications">
@@ -85,6 +91,7 @@
     <h3 class="pub-title">DexScale-Agent: Structured Task Programming for Scalable Dexterous Data Generation</h3>
     <p class="authors"><b>Shuo Cheng</b>, Yangcen Liu*, Suning Huang*, Sunshine Jiang, Hongyi Chen, Jitendra Malik, Danfei Xu, Lujie Yang, Haozhi Qi</p>
     <div class="venue"><span class="venue-main status">In Submission</span></div>
+    <div class="robots"><span class="robot-dot"></span>Real robot: Tianji + Sharpa Hands</div>
     <p class="tldr"><b>TL;DR</b> A coding agent turns a task instruction into a program of keypoint constraints; solving them in simulation across new layouts and objects generates the dexterous demonstrations that train real-world policies.</p>
     
   </div>
@@ -95,6 +102,7 @@
     <h3 class="pub-title">Ethogram: Behavioral Diversity as a Scaling Axis for Synthetic Dexterous Pre-Training</h3>
     <p class="authors">Suning Huang*, <b>Shuo Cheng</b>*, Francois Robert Hogan, Danfei Xu, Mac Schwager, Jeannette Bohg, Haozhi Qi</p>
     <div class="venue"><span class="venue-main status">In Submission</span></div>
+    <div class="robots"><span class="robot-dot"></span>Real robot: Tianji + Sharpa Hands</div>
     <p class="tldr"><b>TL;DR</b> An agent-grown task hierarchy yields about 100K verified simulated trajectories over 32K distinct behavioral configurations; at a fixed data size, more diversity improves zero-shot steering and adaptation to unseen tasks, and policies transfer zero-shot to a real dexterous hand.</p>
     
   </div>
@@ -105,6 +113,7 @@
     <h3 class="pub-title">INVAR: Randomization-Invariant Visual Representations for Zero-Shot Sim-to-Real</h3>
     <p class="authors">Sunshine Jiang, <b>Shuo Cheng</b>, Francois Robert Hogan, Matthew Chang, Tingfan Wu, Jitendra Malik, Karen Liu, Nur Muhammad Mahi Shafiullah, Akash Sharma</p>
     <div class="venue"><span class="venue-main">ICLR 2027</span></div>
+    <div class="robots"><span class="robot-dot"></span>Real robot: Tianji + Sharpa Hands, YAM</div>
     <p class="tldr"><b>TL;DR</b> Distills diverse simulation randomizations into one frozen visual encoder, without any real images, and nearly doubles zero-shot sim-to-real success over state-of-the-art pretrained encoders.</p>
     <div class="links"><a class="btn" href="https://arxiv.org/abs/2612.23888">PDF</a></div>
   </div>
@@ -115,6 +124,7 @@
     <h3 class="pub-title">DreamRehearse: Video World Models Turn Arbitrary Sources of Action into Robot Demonstrations</h3>
     <p class="authors">Hongyi Chen, Liquan Wang, <b>Shuo Cheng</b>, Qiyang Yan, Jeffrey Ichnowski, Zackory Erickson, Homanga Bharadhwaj, Nur Muhammad Mahi Shafiullah</p>
     <div class="venue"><span class="venue-main status">In Submission</span></div>
+    <div class="robots"><span class="robot-dot"></span>Real robot: Tianji + Sharpa Hands</div>
     <p class="tldr"><b>TL;DR</b> A video world model lets any source of motion, from a teacher policy to a coding agent, rehearse tasks in new scenes; a student trained on the successful dreams outperforms its teachers.</p>
     <div class="links"><a class="btn" href="https://hychen-naza.github.io/vwm/">Project</a></div>
   </div>
@@ -125,6 +135,7 @@
     <h3 class="pub-title">Human2Any: Human-to-Robot Transfer via Constraint-Aware Compositional Planning</h3>
     <p class="authors"><b>Shuo Cheng</b>, Chuye Zhang, Alfred Cueva, Caelan Garrett*, Ajay Mandlekar*, Danfei Xu</p>
     <div class="venue"><span class="venue-main">CoRL 2026</span></div><div class="venue venue-sub">RSS 2026, Workshop on Robust Execution of Long-Horizon Whole-Body Control Tasks <span class="award workshop">Oral presentation</span></div>
+    <div class="robots"><span class="robot-dot"></span>Real robot: Franka Panda, RBY-1 + XHAND</div>
     <p class="tldr"><b>TL;DR</b> Learns how objects move relative to each other from human videos and composes these priors with robot motion planning, so a Franka arm and a humanoid mobile robot can act without real-world robot training data.</p>
     <div class="links"><a class="btn" href="https://arxiv.org/abs/2606.28813">PDF</a><a class="btn" href="https://human2any.github.io/">Project</a></div>
   </div>
@@ -135,6 +146,7 @@
     <h3 class="pub-title">EgoEngine: From Egocentric Human Videos to High-Fidelity Dexterous Robot Demonstrations</h3>
     <p class="authors">Yangcen Liu, <b>Shuo Cheng</b>, Xinchen Yin, Woo Chul Shin, Alfred Cueva, Yiran Yang, Zhenyang Chen, Chuye Zhang, Danfei Xu</p>
     <div class="venue"><span class="venue-main">CoRL 2026</span></div><div class="venue venue-sub">RSS 2026, Workshop on Dexterous Manipulation: Scalable Learning for Human-Level Skills <span class="award workshop">Oral presentation</span></div><div class="venue venue-sub">CoRL 2026, Workshop on Bimanual Dexterous Tool Use <span class="award workshop">Oral presentation</span></div>
+    <div class="robots"><span class="robot-dot"></span>Real robot: RBY-1 + XHAND</div>
     <p class="tldr"><b>TL;DR</b> Converts egocentric human videos into robot demonstrations, pairing realistic robot video with executable actions, to train dexterous policies that run on real robots without real-robot demonstrations.</p>
     <div class="links"><a class="btn" href="https://egoengine.github.io/">Project</a></div>
   </div>
@@ -145,6 +157,7 @@
     <h3 class="pub-title">LEAGUE: Guided Skill Learning and Abstraction for Long-Horizon Manipulation</h3>
     <p class="authors"><b>Shuo Cheng</b>, Danfei Xu</p>
     <div class="venue"><span class="venue-main">RA-L 2023</span> <span class="award">Best Paper Honorable Mention</span> <span class="award-note">1 of 5 over 1200+ accepted papers</span></div><div class="venue venue-sub">CoRL 2022, Workshop on Learning, Perception, and Abstraction for Long-Horizon Planning <span class="award workshop">Best Paper Finalist</span></div>
+    <div class="robots"><span class="robot-dot"></span>Real robot: Franka Panda</div>
     <p class="tldr"><b>TL;DR</b> A symbolic task planner guides reinforcement learning of new skills, and each learned skill extends the set of long-horizon tasks the planner can solve.</p>
     <div class="links"><a class="btn" href="https://arxiv.org/pdf/2210.12631.pdf">PDF</a><a class="btn" href="https://sites.google.com/view/guidedskill">Project</a></div>
   </div>
@@ -155,6 +168,7 @@
     <h3 class="pub-title">NOD-TAMP: Multi-Step Manipulation Planning with Neural Object Descriptors</h3>
     <p class="authors"><b>Shuo Cheng</b>, Caelan Garrett*, Ajay Mandlekar*, Danfei Xu</p>
     <div class="venue"><span class="venue-main">CoRL 2024</span></div><div class="venue venue-sub">CoRL 2023, Workshop on Learning Effective Abstractions for Planning <span class="award workshop">Oral presentation</span></div>
+    <div class="robots"><span class="robot-dot"></span>Real robot: Franka Panda</div>
     <p class="tldr"><b>TL;DR</b> Adapts a handful of human demonstrations to new objects with neural object descriptors, then chains them with task and motion planning to solve long-horizon, contact-rich tasks.</p>
     <div class="links"><a class="btn" href="https://arxiv.org/pdf/2311.01530.pdf">PDF</a><a class="btn" href="https://sites.google.com/view/nod-tamp/">Project</a></div>
   </div>
@@ -165,6 +179,7 @@
     <h3 class="pub-title">Generalizable Domain Adaptation for Sim-and-Real Policy Co-Training</h3>
     <p class="authors"><b>Shuo Cheng</b>*, Liqian Ma*, Zhenyang Chen, Ajay Mandlekar†, Caelan Garrett†, Danfei Xu</p>
     <div class="venue"><span class="venue-main">NeurIPS 2025</span></div>
+    <div class="robots"><span class="robot-dot"></span>Real robot: Franka Panda</div>
     <p class="tldr"><b>TL;DR</b> Aligns observations and actions jointly across simulation and reality with unbalanced optimal transport, so policies learn from abundant simulation and a few real demonstrations, improving real-world success by up to 30%.</p>
     <div class="links"><a class="btn" href="https://neurips.cc/virtual/2025/poster/115477">PDF</a><a class="btn" href="https://ot-sim2real.github.io/">Project</a></div>
   </div>
@@ -175,6 +190,7 @@
     <h3 class="pub-title">Continual Robot Learning via Language-Guided Skill Acquisition</h3>
     <p class="authors"><b>Shuo Cheng</b>*, Zhaoyi Li*, Kelin Yu*, Danfei Xu</p>
     <div class="venue"><span class="venue-main">TMLR 2026</span> <span class="award">J2C Certification</span> <span class="award-note">top 10% accepted papers, present at NeurIPS 2026</span></div>
+    
     <p class="tldr"><b>TL;DR</b> An LLM plans each task, spots missing skills, and writes the operators and rewards for learning them with reinforcement learning, so the robot's skill library keeps growing.</p>
     <div class="links"><a class="btn" href="https://openreview.net/pdf?id=xXo4JL8FvV">PDF</a></div>
   </div>
@@ -185,6 +201,7 @@
     <h3 class="pub-title">LiLo-VLA: Compositional Long-Horizon Manipulation via Linked Object-Centric Policies</h3>
     <p class="authors">Yue Yang, <b>Shuo Cheng</b>, Yu Fang, Homanga Bharadhwaj, Mingyu Ding, Gedas Bertasius, Daniel Szafir</p>
     <div class="venue"><span class="venue-main status">In Submission</span></div><div class="venue venue-sub">IROS 2026, Workshop on Compositional and Modular Learning in the Era of Scaling in Robotics <span class="award workshop">Best Paper Award</span></div>
+    <div class="robots"><span class="robot-dot"></span>Real robot: Franka Panda</div>
     <p class="tldr"><b>TL;DR</b> Separates reaching an object from interacting with it, so a VLA trained only on atomic skills can chain them into long-horizon tasks it has never seen, with 85% average success in the real world.</p>
     <div class="links"><a class="btn" href="https://yy-gx.github.io/LiLo-VLA/static/pdfs/main.pdf">PDF</a><a class="btn" href="https://yy-gx.github.io/LiLo-VLA/">Project</a><a class="btn" href="https://github.com/YY-GX/LiLo-VLA">Code</a></div>
   </div>
@@ -195,6 +212,7 @@
     <h3 class="pub-title">Active Generative Simulation: Meta-Learning What to Simulate for Sim-and-Real Policy Co-Training</h3>
     <p class="authors">Liqian Ma, Vaibhav Saxena, Utkarsh Aashu Mishra, <b>Shuo Cheng</b>, Yongxin Chen, Danfei Xu</p>
     <div class="venue"><span class="venue-main">CoRL 2026</span></div>
+    <div class="robots"><span class="robot-dot"></span>Real robot: Franka Panda</div>
     <p class="tldr"><b>TL;DR</b> Meta-learns which simulation data to generate for the best real-world performance, a 150% relative improvement in real-world full-task success over uniform generation.</p>
     <div class="links"><a class="btn" href="https://arxiv.org/pdf/2610.19479">PDF</a><a class="btn" href="https://meta-gensim.github.io">Project</a></div>
   </div>
@@ -205,6 +223,7 @@
     <h3 class="pub-title">Deep Stereo using Adaptive Thin Volume Representation with Uncertainty Awareness</h3>
     <p class="authors"><b>Shuo Cheng</b>*, Zexiang Xu*, Shilin Zhu, Zhuwen Li, Li Erran Li, Ravi Ramamoorthi, Hao Su</p>
     <div class="venue"><span class="venue-main">CVPR 2020</span> <span class="award">Oral presentation</span> <span class="award-note">top 5.7% accepted papers</span></div>
+    
     <p class="tldr"><b>TL;DR</b> Uses the uncertainty of each pixel's depth to narrow the search at every stage, giving high-resolution multi-view stereo from only a small number of depth planes.</p>
     <div class="links"><a class="btn" href="https://openaccess.thecvf.com/content_CVPR_2020/papers/Cheng_Deep_Stereo_Using_Adaptive_Thin_Volume_Representation_With_Uncertainty_Awareness_CVPR_2020_paper.pdf">PDF</a><a class="btn" href="https://github.com/touristCheng/UCSNet">Code</a></div>
   </div>
@@ -215,6 +234,7 @@
     <h3 class="pub-title">Fine-grained Video Captioning for Sports Narrative</h3>
     <p class="authors"><b>Shuo Cheng</b>*, Huanyu Yu*, Bingbing Ni*, Minsi Wang, Jian Zhang, Xiaokang Yang</p>
     <div class="venue"><span class="venue-main">CVPR 2018</span> <span class="award">Spotlight presentation</span> <span class="award-note">top 6.7% accepted papers</span></div>
+    
     <p class="tldr"><b>TL;DR</b> Introduces a dataset of 2K sports videos, an evaluation metric, and a model for narrating in detail how individual players move and interact.</p>
     <div class="links"><a class="btn" href="https://openaccess.thecvf.com/content_cvpr_2018/papers/Yu_Fine-Grained_Video_Captioning_CVPR_2018_paper.pdf">PDF</a></div>
   </div>
@@ -225,6 +245,7 @@
     <h3 class="pub-title">Learning to Regrasp by Learning to Place</h3>
     <p class="authors"><b>Shuo Cheng</b>, Kaichun Mo, Lin Shao</p>
     <div class="venue"><span class="venue-main">CoRL 2021</span></div>
+    
     <p class="tldr"><b>TL;DR</b> When the current grasp does not suit the task, the robot predicts stable placements from partial point clouds and plans a sequence of pick-and-place steps to reach the grasp it needs.</p>
     <div class="links"><a class="btn" href="https://openreview.net/forum?id=Qdb1ODTQTnL">PDF</a><a class="btn" href="https://sites.google.com/view/learning2regrasp">Project</a><a class="btn" href="https://github.com/touristCheng/Learning2Regrasp">Code</a></div>
   </div>
@@ -235,6 +256,7 @@
     <h3 class="pub-title">Neural Field Dynamics Model for Granular Object Piles Manipulation</h3>
     <p class="authors">Shangjie Xue, <b>Shuo Cheng</b>, Pujith Kachana, Danfei Xu</p>
     <div class="venue"><span class="venue-main">CoRL 2023</span></div><div class="venue venue-sub">ICRA 2023, Workshop on Representing and Manipulating Deformable Objects <span class="award workshop">Best Paper Finalist</span></div>
+    <div class="robots"><span class="robot-dot"></span>Real robot: Franka Panda</div>
     <p class="tldr"><b>TL;DR</b> Represents object piles as density fields and predicts their motion with a fully convolutional network, for accurate, efficient planning that generalizes zero-shot to new environments and tasks.</p>
     <div class="links"><a class="btn" href="https://openreview.net/forum?id=K8cGp8rVLIP">PDF</a><a class="btn" href="https://sites.google.com/view/nfd-corl23/home?authuser=0">Project</a></div>
   </div>
@@ -245,6 +267,7 @@
     <h3 class="pub-title">EgoMimic: Scaling Imitation Learning via Egocentric Video</h3>
     <p class="authors">Simar Kareer, Dhruv Patel*, Ryan Punamiya*, Pranay Mathur*, <b>Shuo Cheng</b>, Chen Wang, Judy Hoffman, Danfei Xu</p>
     <div class="venue"><span class="venue-main">ICRA 2025</span></div><div class="venue venue-sub">CoRL 2024, Workshop on Learning Robot Fine and Dexterous Manipulation: Perception and Control <span class="award workshop">Spotlight presentation</span></div>
+    <div class="robots"><span class="robot-dot"></span>Real robot: ViperX</div>
     <p class="tldr"><b>TL;DR</b> Co-trains one policy on robot data and egocentric human videos with 3D hand tracking, treated as equal demonstrations; one more hour of hand data is worth significantly more than one more hour of robot data.</p>
     <div class="links"><a class="btn" href="https://arxiv.org/pdf/2410.24221">PDF</a><a class="btn" href="https://egomimic.github.io/">Project</a></div>
   </div>
@@ -280,6 +303,7 @@
 <script>
 document.querySelectorAll('.direction-media').forEach(m => {
   const clips = JSON.parse(m.dataset.clips), [robot, human] = m.querySelectorAll('video');
+  const robots = JSON.parse(m.dataset.robots), badge = m.querySelector('.robot-badge');
   let i = 0, held = false;
   const play = v => v.play().catch(() => {});  // a newer source interrupting a pending play is expected
   const show = k => {
@@ -287,6 +311,7 @@ document.querySelectorAll('.direction-media').forEach(m => {
     const [r, h] = clips[i];
     m.classList.toggle('compare', !!h);
     robot.src = r; play(robot);
+    badge.hidden = !robots[i]; badge.lastElementChild.textContent = robots[i];
     if (h) { human.src = h; play(human); } else { human.pause(); human.removeAttribute('src'); }
   };
   robot.addEventListener('ended', () => show(i + 1));
@@ -305,6 +330,22 @@ document.querySelectorAll('.direction-media').forEach(m => {
   m.addEventListener('pointerleave', () => { held = false; });
   const sweep = t => { if (!held && clips[i][1]) cut(50 + 40 * Math.sin(t / 1300)); requestAnimationFrame(sweep); };
   requestAnimationFrame(sweep);
+});
+</script>
+<script>
+document.querySelectorAll('.wall-tile').forEach(tile => {
+  const clips = JSON.parse(tile.dataset.clips), video = tile.querySelector('video'), task = tile.querySelector('.wall-task');
+  let i = 0;
+  const next = () => {
+    i = (i + 1) % clips.length;
+    [video.src, task.textContent, tile.href] = clips[i];
+    video.play().catch(() => {});
+  };
+  video.addEventListener('ended', next);
+  // as for the cards: go on from where the tile stopped after a background tab
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) video.ended ? next() : video.play().catch(() => {});
+  });
 });
 </script>
 <script>

@@ -91,6 +91,9 @@ CARDS = {
         ('N/rw_blocks.mp4', 0, 20, (0, 380, 1440, 810), 2),
         ('N/rw_beans.mp4', 0, 20, (0, 380, 1440, 810), 2),
     ],
+    'yam': [   # On Real Robots tile: the YAM arms' bottle in bin, out of the real-robot grid in INVAR's teaser (small: 256x144)
+        ('S/assets/teasers/invar.mp4', 5.75, 8.35, (273, 348, 256, 144), 0.625),
+    ],
     'composition': [   # LiLo-VLA: 16:9 out of the frame between the task name above and the setting below
         (f'{NOD}/b2.mp4', 0, 8.1, FULL_720, 1),
         (f'{LILO}/a1.mp4', 5, 29, (4, 185, 532, 299), 4),
