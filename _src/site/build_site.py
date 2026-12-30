@@ -47,15 +47,15 @@ def award_html(a, venue):
     return f' <span class="award{ws}">{html.escape(head.strip())}</span>{rest}'
 
 # The robots each paper reports real-robot results on, shown as its "Real robot" line.
-TIANJI, RBY1, FRANKA, VIPERX, YAM = 'Tianji + Sharpa Hands', 'RBY-1 + XHAND', 'Franka Panda', 'ViperX', 'YAM'
+TIANJI, RBY1, FRANKA, UR5, VIPERX, YAM = 'Tianji + Sharpa Hands', 'RBY-1 + XHAND', 'Franka Panda', 'UR5', 'ViperX', 'YAM'
 ROBOTS = {'dexscaleagent': [TIANJI], 'ethogram': [TIANJI], 'dreamrehearse': [TIANJI], 'invar': [TIANJI, YAM],
           'human2any': [FRANKA, RBY1], 'egoengine': [RBY1], 'league': [FRANKA], 'nod': [FRANKA], 'ot-sim2real': [FRANKA],
-          'lilovla': [FRANKA], 'gensim': [FRANKA], 'field': [FRANKA], 'egomimic': [VIPERX]}
+          'lilovla': [FRANKA], 'cont': [FRANKA], 'gensim': [FRANKA], 'field': [FRANKA], 'egomimic': [VIPERX], 'regrasp': [UR5]}
 
 def clip_robot(f):
     """The real robot in a clip of assets/directions, '' for simulated, synthesized or human footage."""
     group, n = re.match(r'([a-z]+)-(\d+)', os.path.basename(f)).groups()
-    return {'dexterity': TIANJI, 'data': TIANJI, 'yam': YAM, 'composition': RBY1 if n == '7' else FRANKA,
+    return {'dexterity': TIANJI, 'data': TIANJI, 'yam': YAM, 'regrasp': UR5, 'composition': RBY1 if n == '7' else FRANKA,
             'human': {'6': RBY1, '7': VIPERX, '9': RBY1, '10': RBY1, '11': FRANKA, '12': FRANKA}.get(n, ''),
             'representation': {'4': FRANKA, '5': FRANKA}.get(n, '')}.get(group, '')
 
@@ -261,8 +261,8 @@ directions_html = '\n'.join(f'''<article class="direction">
   </div>
 </article>''' for video, title, text, pubs in DIRECTIONS)
 
-# On Real Robots: one tile per robot, the first one large, each playing its clips in turn: (clip group, number, task, paper)
-DEPLOY = ('Methods from my work have been deployed on <b>five real-robot platforms</b>, from a single arm with a gripper to '
+# On Real Robots: one tile per robot, the first two large, each playing its clips in turn: (clip group, number, task, paper)
+DEPLOY = ('Methods from my work have been deployed on <b>six real-robot platforms</b>, from a single arm with a gripper to '
           'bimanual and humanoid robots with <b>dexterous hands</b>.')
 WALL = [
     [('dexterity', 2, 'Cutting with scissors', 'dexscaleagent'), ('dexterity', 3, 'Serving from a pan', 'dexscaleagent'),
@@ -270,6 +270,7 @@ WALL = [
     [('human', 10, 'Rolling dough', 'human2any'), ('human', 9, 'Pouring', 'human2any')],
     [('composition', 9, 'Hanging a mug', 'human2any'), ('composition', 1, 'Making coffee', 'nod'),
      ('representation', 4, 'Sweeping a pile', 'field')],
+    [('regrasp', 1, 'Regrasping a spoon', 'regrasp'), ('regrasp', 2, 'Regrasping a wrench', 'regrasp')],
     [('human', 7, 'Bagging groceries', 'egomimic')],
     [('yam', 1, 'Putting a bottle in a bin', 'invar')],
 ]

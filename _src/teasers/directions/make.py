@@ -94,6 +94,10 @@ CARDS = {
     'yam': [   # On Real Robots tile: the YAM arms' bottle in bin, out of the real-robot grid in INVAR's teaser (small: 256x144)
         ('S/assets/teasers/invar.mp4', 5.75, 8.35, (273, 348, 256, 144), 0.625),
     ],
+    'regrasp': [   # On Real Robots tile: Learning to Regrasp's UR5, from its project page video
+        ('https://drive.usercontent.google.com/download?id=1GwwapQDn5SRut8JHHTN61w-Osw-ClcrG&export=download&confirm=t', 5, 46, (96, 40, 1088, 612), 6),
+        ('https://drive.usercontent.google.com/download?id=1GwwapQDn5SRut8JHHTN61w-Osw-ClcrG&export=download&confirm=t', 104.5, 147, (96, 40, 1088, 612), 6),
+    ],
     'composition': [   # LiLo-VLA: 16:9 out of the frame between the task name above and the setting below
         (f'{NOD}/b2.mp4', 0, 8.1, FULL_720, 1),
         (f'{LILO}/a1.mp4', 5, 29, (4, 185, 532, 299), 4),
