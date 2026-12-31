@@ -261,35 +261,34 @@ directions_html = '\n'.join(f'''<article class="direction">
   </div>
 </article>''' for video, title, text, pubs in DIRECTIONS)
 
-# Real-World Deployment: one tile per robot, the first two large, each playing its clips in turn: (clip group, number, task, paper)
+# Real-World Deployment: one tile per robot, the first two large, each playing its clips in turn: (clip group, number, paper)
 DEPLOY = ('Methods from my work have been deployed on <b>six real-robot platforms</b>, from a single arm with a gripper to '
           'bimanual and humanoid robots with <b>dexterous hands</b>.')
 WALL = [
-    [('dexterity', 2, 'Cutting with scissors', 'dexscaleagent'), ('dexterity', 3, 'Serving from a pan', 'dexscaleagent'),
-     ('dexterity', 1, 'Hammering', 'dexscaleagent'), ('dexterity', 9, 'Spraying a plant', 'dexscaleagent')],
-    [('human', 10, 'Rolling dough', 'human2any'), ('human', 9, 'Pouring', 'human2any')],
-    [('composition', 9, 'Hanging a mug', 'human2any'), ('composition', 1, 'Making coffee', 'nod'),
-     ('representation', 4, 'Sweeping a pile', 'field')],
-    [('regrasp', 1, 'Regrasping a spoon', 'regrasp'), ('regrasp', 2, 'Regrasping a wrench', 'regrasp')],
-    [('human', 7, 'Bagging groceries', 'egomimic')],
-    [('yam', 1, 'Putting a bottle in a bin', 'invar')],
+    [('dexterity', 2, 'dexscaleagent'), ('dexterity', 3, 'dexscaleagent'),  # scissors, pan
+     ('dexterity', 1, 'dexscaleagent'), ('dexterity', 9, 'dexscaleagent')],  # hammer, spray bottle
+    [('human', 10, 'human2any'), ('human', 9, 'human2any')],  # rolling dough, pouring
+    [('composition', 9, 'human2any'), ('composition', 1, 'nod'), ('representation', 4, 'field')],  # mug, coffee, sweeping
+    [('regrasp', 1, 'regrasp'), ('regrasp', 2, 'regrasp')],  # spoon, wrench
+    [('human', 7, 'egomimic')],  # groceries
+    [('yam', 1, 'invar')],  # bottle into a bin
 ]
 def wall_tile(clips):
     """A tile links to the paper of the clip it is playing."""
-    clips = [(group_clips(group, [n])[0][0], task, f'#pub-{pid}') for group, n, task, pid in clips]
-    src, task, href = clips[0]
+    clips = [(group_clips(group, [n])[0][0], f'#pub-{pid}') for group, n, pid in clips]
+    src, href = clips[0]
     return (f'<a class="wall-tile" href="{href}" data-clips=\'{json.dumps(clips)}\'>'
             f'<video src="{src}" autoplay muted playsinline aria-hidden="true"></video>'
-            f'{badge(clip_robot(src))}<span class="wall-task">{html.escape(task)}</span></a>')
+            f'{badge(clip_robot(src))}</a>')
 wall_html = ''.join(wall_tile(clips) for clips in WALL)
 
 WALL_JS = """<script>
 document.querySelectorAll('.wall-tile').forEach(tile => {
-  const clips = JSON.parse(tile.dataset.clips), video = tile.querySelector('video'), task = tile.querySelector('.wall-task');
+  const clips = JSON.parse(tile.dataset.clips), video = tile.querySelector('video');
   let i = 0;
   const next = () => {
     i = (i + 1) % clips.length;
-    [video.src, task.textContent, tile.href] = clips[i];
+    [video.src, tile.href] = clips[i];
     video.play().catch(() => {});
   };
   video.addEventListener('ended', next);
